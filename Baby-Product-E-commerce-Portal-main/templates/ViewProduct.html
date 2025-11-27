@@ -1,0 +1,99 @@
+{% extends 'DashboardAdmin.html' %}
+{% block content %}
+{% load static %}
+<style>
+    #product-division {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    @media (min-width: 576px) and (max-width: 767.9px) {
+      .alert {
+        width: 75%;
+      }
+    }
+    @media (min-width: 768px) {
+      .alert {
+        width: 50%;
+      }
+    }
+</style>
+<div class="main-container">
+    <div class="container-fluid py-5" style="min-height: 100vh;display: flex;justify-content: center;" id="product-division">
+        <div class="w-100 justify-content-center mt-5">
+            <div>
+            {% if messages %}
+            {% for message in messages %}
+              <div style="display: flex;justify-content: center;">
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{message}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+              </div>
+            {% endfor %}
+            {% endif %}
+                <center><h4 class="font-weight-bold mb-3">Product</h4></center>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered" style="text-align: center;">
+                      <caption>List of products</caption>
+                        <thead class="text-light" style="background-color: purple;">
+                          <tr>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Name</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Image</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Description</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Size</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Price</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Tax</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Offer</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Stock</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Category</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Brand</th>
+                            <th scope="col" style="width: 9%;vertical-align: middle;">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                        {% if product %}
+                        {% for p in product %}
+                          <tr>
+                            <td style="width: 9%;vertical-align: middle;">{{p.name}}</td>
+                            <td style="width: 9%;vertical-align: middle;min-width: 150px;">
+                                {% if p.image %}
+                                <img src="{{ p.image.url }}" class="img-thumbnail" style="width: 100px; height: 100px;">
+                                {% endif %}
+                            </td>
+                            <td style="width: 9%;vertical-align: middle;">{{p.description}}</td>
+                            <td style="width: 9%;vertical-align: middle;">{{p.size}}</td>
+                            <td style="width: 9%;vertical-align: middle;">{{p.price}}</td>
+                            {% if p.gst_percentage %}
+                            <td style="width: 9%;vertical-align: middle;">{{p.gst_percentage}}%</td>
+                            {% else %}
+                            <td style="width: 9%;vertical-align: middle;">Non-Taxable</td>
+                            {% endif %}
+                            {% if p.discount_percentage %}
+                            <td style="width: 9%;vertical-align: middle;">{{p.discount_percentage}}% Off</td>
+                            {% else %}
+                            <td style="width: 9%;vertical-align: middle;">No offer</td>
+                            {% endif %}
+                            <td style="width: 9%;vertical-align: middle;">{{p.stock}}</td>
+                            <td style="width: 9%;vertical-align: middle;">{{p.category.name}}</td>
+                            <td style="width: 9%;vertical-align: middle;">{{p.brand}}</td>
+                            <td style="width: 9%;vertical-align: middle;">
+                              <a href="{% url 'edit_product' p.id %}" class="btn btn-warning" style="margin-bottom: 10px;">Edit</a>
+                              <a href="{% url 'delete_product' p.id %}" class="btn btn-danger" style="margin-bottom: 10px;">Delete</a>
+                            </td>
+                          </tr>
+                        {% endfor %}
+                        {% else %}
+                          <tr>
+                            <td colspan="11" style="text-align: center;">No products found.</td>
+                          </tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

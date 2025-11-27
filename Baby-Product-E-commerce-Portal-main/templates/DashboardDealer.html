@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <title>HygieCart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            overscroll-behavior: none;
+            opacity: 0.5;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        #spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        body.loaded #spinner {
+            display: none;
+        }
+        .spinner-border {
+            color: purple;
+        }
+        .vertical-nav {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200px;
+            padding-top: 5px;
+            z-index: 1020;
+        }
+        .navbar {
+            background-color: #f5f5f5;
+        }
+        .main-container {
+            margin-left: 200px;
+        }
+        .logo {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        #body-division {    
+            background-image: url('{% static "whiteBackground3.png" %}');
+            background-size: cover;
+            min-height: 100vh;
+        }
+        .dropdown-item:active {
+            background-color: purple;
+        }
+        @media (max-width: 991.9px) {
+            .vertical-nav {
+                display: none;
+            }
+            .horizontal-navbar {
+                margin-left: 0;
+            }
+            .main-container {
+                margin-left: 0;
+            }
+        }
+        @media (min-width: 992px) {
+            .horizontal-navbar {
+                margin-left: 200px;
+            }
+            .main-container {
+                margin-left: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Spinner overlay -->
+    <div id="spinner">
+        <div class="spinner-border" role="status"></div>
+    </div>
+    <!-- Vertical Navbar -->
+    <div class="navbar vertical-nav d-none d-lg-block navbar-light">
+        <a class="navbar-brand d-flex align-items-center mb-4">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+        <ul class="navbar-nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dashboard_dealer' %}">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </a>
+            </li>                                  
+        </ul>
+    </div>
+    <!-- Vertical navbar end -->
+    <!-- Horizontal Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light d-none d-lg-flex horizontal-navbar fixed-top">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="horizontal-navbar">
+            <ul class="navbar-nav mr-auto">
+                <a class="navbar-brand d-flex align-items-center">
+                    <span class="font-weight-bold">Dealer Dashboard</span>
+                </a>
+            </ul>
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+                        aria-haspopup="true" aria-expanded="false">
+                        <img src="{{dealer.photo.url}}" alt="{{dealer.name}}" class="logo mr-2">
+                        {{dealer.name}}
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+                        <a class="dropdown-item" href="{% url 'logout_user' %}">Logout</a>
+                    </div>
+                </li> 
+            </ul>
+        </div>
+    </nav>
+    <!-- Horizondal navbar -->
+    <!-- Combined Navbar for Small Devices -->
+    <nav class="navbar navbar-expand-lg navbar-light d-lg-none fixed-top">
+        <a class="navbar-brand d-flex align-items-center">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+        <button class="navbar-toggler ml-auto" type="button" data-toggle="collapse" data-target="#combinedNavbar" aria-controls="combinedNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="combinedNavbar">
+            <ul class="navbar-nav">                
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+                        aria-haspopup="true" aria-expanded="false">
+                        <img src="{{dealer.photo.url}}" alt="{{dealer.name}}" class="logo mr-2">
+                        {{dealer.name}}
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+                        <a class="dropdown-item" href="{% url 'logout_user' %}">Logout</a>
+                    </div>
+                </li> 
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'dashboard_dealer' %}">
+                        <i class="fas fa-home mr-2"></i>Dashboard
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <!-- Combined Navbar end -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Spinner
+        window.addEventListener("load", function () {
+              document.body.classList.add("loaded");
+          });
+        // Spinner end
+    </script>
+    {% block content%}
+    <div class="main-container" id="body-division">
+        <div class="container py-5" style="display: flex;justify-content: center;align-items: center;min-height: 100vh;">
+            <h1>Welcome.</h1>
+        </div>
+    </div>     
+    {% endblock content %}
+</body>
+</html>

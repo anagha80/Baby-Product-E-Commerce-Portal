@@ -1,0 +1,146 @@
+{% extends 'DashboardAdmin.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .text-purple {
+        color: purple;
+    }
+    .btn-purple {
+        background-color: purple;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-purple:hover {
+        background-color: rgb(108, 1, 108);
+        color: #fff;
+    }
+    .btn-purple:focus,
+    .btn-purple:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(128, 0, 128, 0.5); 
+    }
+    .form-control:focus {
+        border-color: purple;
+        box-shadow: 0 0 0 0.25rem rgba(128, 0, 128, 0.25);
+    }
+    #category-division {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    .input-group-text {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .input-group-text i {
+        color: purple;
+    }
+</style>
+<div class="main-container">
+    <div class="container-fluid py-5" style="min-height: 100vh;display: flex;align-items: center;justify-content: center;" id="category-division">
+        <div class="row w-100 justify-content-center mt-5">
+            <div>
+            {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{message}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+            {% endif %}
+              <div class="card shadow p-4 rounded-4" style="background-color: #fff;border-radius: 10px;">
+                <h3 class="text-center mb-4 text-purple">Edit Category</h3>
+                <form method="post" enctype="multipart/form-data" id="form-add-category">
+                  {% csrf_token %}
+                  <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-tag"></i></span>
+                        <input type="text" class="form-control" id="name" placeholder="Enter category name" name="name" value="{{category.name}}">
+                    </div>
+                    <small id="name-error" class="text-danger"></small>
+                  </div>
+                  <div class="mb-3">
+                      <label for="description" class="form-label">Description</label>
+                      <div class="input-group">
+                          <span class="input-group-text"><i class="fas fa-align-left"></i></span>
+                          <textarea class="form-control" id="description" name="description" placeholder="Enter description">{{category.description}}</textarea>
+                      </div>
+                  </div>
+                  <div class="mb-3">
+                      <label for="image" class="form-label">Image</label>
+                      <div class="input-group">
+                          <span class="input-group-text"><i class="fas fa-image"></i></span>
+                          <input type="file" class="form-control" id="image" name="image" onchange="previewImage(event)">
+                      </div>
+                      {% if category.image %}
+                        <img src="{{category.image.url}}" class="img-thumbnail mt-2" style="width: 125px; height: 125px;" id="img-thumbnail">
+                      {% else %}
+                        <img src="" class="img-thumbnail mt-2" style="width: 125px; height: 125px;display: none;" id="img-thumbnail">
+                      {% endif %}
+                  </div>
+                  <button type="submit" class="btn btn-purple w-100">
+                      <i class="fa-solid fa-circle-check me-1"></i> Save
+                  </button>                                 
+                </form>
+              </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Validation
+    document.addEventListener("DOMContentLoaded", function () {
+        const formAddCategory = document.getElementById('form-add-category')
+        const name = document.getElementById('name')
+        const nameError = document.getElementById('name-error')
+        const existingCategories = {{ existing_categories|safe }};
+        function validateCategory() {
+            if (name.value.trim() === "") {
+              name.classList.add("is-invalid");
+              nameError.innerHTML = "Category name is required!";
+              return false;
+            } else if (existingCategories.includes(name.value.trim())) {
+                name.classList.add("is-invalid");
+                nameError.innerHTML = "Category already exists!";
+                return false;
+            }
+            else {
+                name.classList.remove("is-invalid");
+                nameError.innerHTML = "";
+                return true;
+            }
+        }
+        name.addEventListener("input", validateCategory);
+        function validateForm() {
+                return validateCategory();
+          }
+        formAddCategory.addEventListener('submit', function (event) {
+            validateCategory();
+            event.preventDefault();
+            if (!validateForm()) {
+                return;
+            }
+            else formAddCategory.submit();
+        });
+    });
+    // Validation end
+    // Image display
+    function previewImage(event) {
+        const fileInput = event.target;
+        const previewImg = document.getElementById('img-thumbnail');
+        const file = fileInput.files[0];
+
+        if (file) {
+            previewImg.src = URL.createObjectURL(file);
+            previewImg.style.display = 'block';
+        } else {
+            previewImg.src = '';
+            previewImg.style.display = 'none';
+        }
+    }
+    // Image display end
+</script>
+{% endblock content %}

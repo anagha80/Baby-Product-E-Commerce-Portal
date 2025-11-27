@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  {% load static %}
+  <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+  <title>HygieCart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      overscroll-behavior: none;
+      opacity: 0.5;
+      animation: fadeIn 0.8s ease-in-out forwards;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0.5;
+      }
+        to {
+          opacity: 1;
+        }
+    }
+    #spinner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1050;
+    }
+    body.loaded #spinner {
+      display: none;
+    }
+    .spinner-border {
+      color: #d6336c;
+    }
+    #top-navbar {
+      max-height: 36px;
+      background-color: #d6336c;
+    }
+    #main-navbar {
+      background-color: rgba(0, 0, 0, 0.1);
+      height: 72px;
+      transition: all 0.2s ease;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    #combined-navbar {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+    .carousel-caption-custom {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.1);
+    }
+    .btn-pink {
+      background-color: #ff6b97;
+      border: none;
+      color: white;
+      transition: all 0.3s ease;
+    }
+    .btn-pink:hover {
+      background-color: #ff6b97;
+      color: white;
+    }
+    .btn-pink:focus,
+    .btn-pink:active {
+      outline: none !important;
+      box-shadow: 0 0 0 0.2rem rgba(255, 143, 177, 0.5); 
+    }
+    #main-navbar.scrolled {
+      background-color: #d6336c;
+      margin-top: -36px;
+      height: 56px;
+    }
+    #top-navbar.scrolled {
+      opacity: 0;
+      visibility: hidden; 
+    }
+    #combined-navbar.scrolled {
+      background-color: #d6336c;
+    }
+    .navbar-toggler {
+      border-color: white !important;
+    }
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba(255, 255, 255, 1)' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E") !important;
+    }
+    .hero-section {
+      background: linear-gradient(to right, #e3f2fd, #ffffff);
+      padding: 60px 20px;
+      text-align: center;
+    }
+    .promotions, .product-highlights {
+      padding: 40px 0;
+    }
+    .video-card {
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .text-pink {
+      color: #e91e63;
+    }
+    .promo-card {
+      transition: all 0.3s ease;
+      border-radius: 15px;
+      background: #fff;
+    }
+    .promo-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+    }
+    .promo-icon {
+      background-color: #fce4ec;
+      width: 60px;
+      height: 60px;
+      line-height: 60px;
+      border-radius: 50%;
+      margin: 0 auto;
+    }
+    .promo-icon i {
+      vertical-align: middle;
+    }
+    .product-highlights img {
+      height: 175px;
+    }
+    .product-highlights .card {
+      border: none;
+      border-radius: 1rem;
+      transition: all 0.4s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .product-highlights .card img {
+      border-top-left-radius: 1rem;
+      border-top-right-radius: 1rem;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .product-highlights .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 20px rgba(233, 30, 99, 0.2);
+    }
+    .product-highlights .card:hover img {
+      transform: scale(1.05);
+    }
+    .product-highlights .card-title {
+      font-weight: bold;
+    }
+    .product-highlights .card-text {
+      font-size: 0.95rem;
+      color: #555;
+    }
+    .product-highlights {
+      background: #fff0f5;
+      padding: 4rem 0;
+    }
+    .hero-section {
+      background-image: url('{% static "whiteBackground1.png" %}');
+      background-size: cover;
+    }
+    .promotions {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    .product-highlights {
+      background-image: url('{% static "whiteBackground4.jpg" %}');
+      background-size: cover;
+    }
+    .footer {
+      background-color: #d6336c;
+      position: relative;
+      padding: 44px;
+    }
+    .footer-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: white;
+    }
+    .footer-text {
+      font-size: 1rem;
+      color: white;
+    }
+    .footer-icon {
+      font-size: 1.4rem;
+      color: white;
+      transition: color 0.3s ease;
+    }
+    .footer-icon:hover {
+      color: white;
+    }
+    #footerLogo {
+      width: 80px;  
+      height: 80px; 
+      border-radius: 50%; 
+      object-fit: cover; 
+      border: 3px solid white; 
+    }
+    .scroll-top-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      background-color: #ff6b97;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(20px); 
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      pointer-events: none; 
+      z-index: 9999; 
+    }
+    .scroll-top-btn.active {
+      opacity: 1;
+      transform: translateY(0); 
+      pointer-events: auto; 
+    }
+    .scroll-top-btn:hover {
+      background-color: #ff6b97;
+    }
+    .scroll-top-btn i {
+      font-size: 20px; 
+      color: white;
+    }
+    .dropdown-item:active {
+      background-color: #d6336c;
+    }
+    @media (max-width: 767.9px) {
+      .footer {
+        padding-left: 10px; 
+      }
+    }
+    @media (min-width: 768px) {
+      .third {
+        display: flex;
+        justify-content: end;
+      }
+      .footer-img {
+        text-align: center;
+      }
+    }
+    @media (min-width: 992px) {
+      .second {
+        display: flex;
+        justify-content: center;
+        padding-left: 60px;
+      }
+    }
+    @media (min-width: 768px) and (max-width:991.9px){
+      .second {
+        display: flex;
+        justify-content: center;
+        padding-left: 44px;
+      }
+    }
+    @media (max-width: 374px) {
+      #bannerCarousel {
+        min-height: 40vh;
+      }
+      #bannerCarousel img{
+        min-height: 40vh;
+      }
+    }
+    @media (min-width: 768px) {
+      #bannerCarousel .btn {
+        margin-top: 10px;
+      }
+    }
+    @media (min-width: 425px) and (max-width: 767.9px) {
+      .carousel-caption-custom h2{
+        font-size: x-large;
+      }
+      .carousel-caption-custom p{
+        font-size: small;
+      }
+    }
+    @media (max-width: 424.9px) {
+      .carousel-caption-custom h2 {
+        font-size: 1rem;
+      }
+      .carousel-caption-custom p {
+        font-size: 0.75rem;
+      }
+      .carousel-caption-custom .btn {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.8rem;
+      }
+    }
+    @media (max-width: 767.9px) {
+      .hero-section h2 {
+        font-size: x-large;
+      }
+    }
+    @media (max-width: 767.9px) {
+      .promotions h3 {
+        font-size: x-large;
+      }
+    }
+    @media (max-width: 767.9px) {
+      .product-highlights h3 {
+        font-size: x-large;
+      }
+    }
+    @media (max-width: 991.9px) {
+      .scroll-top-btn {
+        right: 25px;
+        width: 40px;
+        height: 40px;
+      }
+      .scroll-top-btn.active {
+        opacity: 1;
+        transform: translateY(0); 
+        pointer-events: auto; 
+      }
+      .scroll-top-btn i {
+          font-size: 17px; 
+          color: white;
+      }
+    }
+    @media (max-width: 991.9px) {
+      .bg-custom {
+        background-color: #d6336c !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Spinner overlay -->
+  <div id="spinner">
+    <div class="spinner-border" role="status"></div>
+  </div>
+  <!-- Spinner  overlay end-->
+  <!-- Navbar -->
+  <div class="fixed-top">
+    <nav class="navbar d-none d-lg-flex navbar-dark" id="top-navbar">
+      <ul class="navbar-nav mx-auto d-flex flex-row">
+        <li class="nav-item">
+            <a class="nav-link p-0 mr-4 active" href="#videos">
+                <i class="fas fa-video mr-1"></i> Videos
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link p-0 mr-4 active" href="#promotions">
+                <i class="fas fa-tags mr-1"></i> Promotions
+            </a>
+        </li>  
+        <li class="nav-item">
+            <a class="nav-link p-0 active" href="#products">
+                <i class="fas fa-star mr-1"></i> Highlights
+            </a>
+        </li>     
+      </ul>    
+    </nav>
+    <nav class="navbar navbar-expand-lg d-none d-lg-flex navbar-dark" id="main-navbar">
+      <div class="navbar-brand d-flex align-items-center">
+          <img alt="Logo" class="logo" src="{% static 'logo.jpg' %}"/>
+          <span class="ms-2 ml-3">HygieCart</span>
+      </div>
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+            <a class="nav-link active" href="{% url 'index' %}">
+                <i class="fas fa-house mr-1"></i> Home
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="{% url 'about' %}">
+                <i class="fas fa-circle-info mr-1"></i> About
+            </a>
+        </li> 
+        <li class="nav-item">
+            <a class="nav-link active" href="{% url 'news' %}">
+                <i class="fas fa-newspaper mr-1"></i> News
+            </a>
+        </li> 
+        <li class="nav-item">
+            <a class="nav-link active" href="{% url 'blog' %}">
+                <i class="fas fa-blog mr-1"></i> Blog
+            </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+              aria-haspopup="true" aria-expanded="false">
+              <i class="fas fa-user-plus mr-1"></i> SignUp
+          </a>
+          <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+              {% for r in role %}
+              <a class="dropdown-item" href="{% url 'registration' r.id %}">{{r.role_name}}</a>
+              {% endfor %}
+          </div>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="{% url 'login_page' %}">
+                <i class="fas fa-right-to-bracket mr-1"></i> Login
+            </a>
+        </li>
+      </ul>    
+    </nav>
+    <nav class="navbar navbar-expand-lg d-lg-none navbar-dark" id="combined-navbar">
+      <a class="navbar-brand d-flex align-items-center">
+          <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+          <span class="ms-2 ml-3">HygieCart</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsible-navbar" aria-controls="collapsible-navbar" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="collapsible-navbar">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link active" href="#videos">
+                <i class="fas fa-video mr-1"></i> Videos
+            </a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link active" href="#promotions">
+                  <i class="fas fa-tags mr-1"></i> Promotions
+              </a>
+          </li>  
+          <li class="nav-item">
+              <a class="nav-link active" href="#products">
+                  <i class="fas fa-star mr-1"></i> Highlights
+              </a>
+          </li>  
+          <li class="nav-item">
+              <a class="nav-link active" href="{% url 'index' %}">
+                  <i class="fas fa-house mr-1"></i> Home
+              </a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link active" href="{% url 'about' %}">
+                  <i class="fas fa-circle-info mr-1"></i> About
+              </a>
+          </li> 
+          <li class="nav-item">
+              <a class="nav-link active" href="{% url 'news' %}">
+                  <i class="fas fa-newspaper mr-1"></i> News
+              </a>
+          </li> 
+          <li class="nav-item">
+              <a class="nav-link active" href="{% url 'blog' %}">
+                  <i class="fas fa-blog mr-1"></i> Blog
+              </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-user-plus mr-1"></i> SignUp
+            </a>
+            <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+                {% for r in role %}
+                <a class="dropdown-item" href="{% url 'registration' r.id %}">{{r.role_name}}</a>
+                {% endfor %}
+            </div>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link active" href="{% url 'login_page' %}">
+                  <i class="fas fa-right-to-bracket mr-1"></i> Login
+              </a>
+          </li>
+        </ul>    
+      </div>
+    </nav>
+  </div>
+  <!-- Navbar end -->
+  <!-- Carousel -->
+  <div id="bannerCarousel" class="carousel slide" data-ride="carousel" style="max-height: 90vh;">
+    <ol class="carousel-indicators">
+      <li data-target="#bannerCarousel" data-slide-to="0" class="active"></li>
+      <li data-target="#bannerCarousel" data-slide-to="1"></li>
+    </ol>
+    <div class="carousel-inner">
+      <div class="carousel-item active position-relative">
+        <img src="{% static 'carouselBabyProducts.jpg' %}" class="d-block w-100" alt="Banner 2" style="max-height: 90vh; object-fit: cover;">
+        <div class="carousel-caption-custom d-flex flex-column justify-content-center align-items-center text-center">
+          <h2 class="font-weight-bold text-light">Gentle Care for Your Little One</h2>
+          <p class="text-light">Discover baby products that care as much as you do — safe, soft, and lovingly made.</p>
+          <a href="#" class="btn btn-pink text-white">Shop Baby Products</a>
+        </div>
+      </div>
+      <div class="carousel-item position-relative">
+        <img src="{% static 'carouselPregnant2.jpg' %}" class="d-block w-100" alt="Banner 1" style="max-height: 90vh; object-fit: cover;">
+        <div class="carousel-caption-custom d-flex flex-column justify-content-center align-items-center text-center">
+          <h2 class="font-weight-bold text-light">Comfort You Can Trust</h2>
+          <p class="text-light">Explore our premium range of maternity pads designed for ultimate protection and comfort.</p>
+          <a href="#" class="btn btn-pink text-white">Shop Maternity Care</a>
+        </div>
+      </div>
+    </div>
+    <a class="carousel-control-prev" href="#bannerCarousel" role="button" data-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </a>
+    <a class="carousel-control-next" href="#bannerCarousel" role="button" data-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </a>
+  </div>
+  <!-- Carousel end -->
+  <!-- Video Gallery Section -->
+  <section class="video-gallery py-5 hero-section" id="videos">
+    <div class="container">
+      <h2 class="text-center mb-5 font-weight-bold">Watch Our Brand Story</h2>
+      <div class="row" style="display: flex;justify-content: center;">
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="video-card">
+            <div class="embed-responsive embed-responsive-16by9">
+              <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/Z6Z-TaTU0gc" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="video-card">
+            <div class="embed-responsive embed-responsive-16by9">
+              <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/R--Wjrcn3Pc" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="video-card">
+            <div class="embed-responsive embed-responsive-16by9">
+              <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/JJNZfesPTfc" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>          
+      </div>
+    </div>
+  </section>
+  <!-- Video Gallery Section end -->
+  <!-- Promotions -->
+  <section class="promotions bg-light py-5" id="promotions">
+    <div class="container">
+      <h3 class="text-center mb-5 font-weight-bold">Exclusive Offers</h3>
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <div class="card promo-card text-center shadow-sm h-100">
+            <div class="card-body">
+              <div class="promo-icon mb-3">
+                <i class="fas fa-gift fa-2x text-pink"></i>
+              </div>
+              <h5 class="card-title font-weight-bold">Buy 1 Get 1 Free</h5>
+              <p class="card-text">On selected baby wipes this week only.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card promo-card text-center shadow-sm h-100">
+            <div class="card-body">
+              <div class="promo-icon mb-3">
+                <i class="fas fa-percent fa-2x text-pink"></i>
+              </div>
+              <h5 class="card-title font-weight-bold">25% Off</h5>
+              <p class="card-text">All maternity pads — limited time offer!</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card promo-card text-center shadow-sm h-100">
+            <div class="card-body">
+              <div class="promo-icon mb-3">
+                <i class="fas fa-truck fa-2x text-pink"></i>
+              </div>
+              <h5 class="card-title font-weight-bold">Free Shipping</h5>
+              <p class="card-text">On orders above ₹999</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Promotions end -->
+  <!-- Product Highlights -->
+  <section class="product-highlights" id="products">
+    <div class="container">
+      <h3 class="text-center mb-5 font-weight-bold" >Featured Products</h3>
+      <div class="row" style="display: flex;justify-content: center;">
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="card h-100">
+            <img src="{% static 'product1.png' %}" class="card-img-top" alt="Sanitary Pads">
+            <div class="card-body">
+              <h5 class="card-title">Sanitary Pads</h5>
+              <p class="card-text">Premium quality comfort pads.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="card h-100">
+            <img src="{% static 'product3.png' %}" class="card-img-top" alt="Baby Diapers">
+            <div class="card-body">
+              <h5 class="card-title">Baby Diapers</h5>
+              <p class="card-text">Soft and absorbent for all-day comfort.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="card h-100">
+            <img src="{% static 'product5.jpg' %}" class="card-img-top" alt="Tissues">
+            <div class="card-body">
+              <h5 class="card-title">Tissues</h5>
+              <p class="card-text">Gentle and strong everyday use tissues.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="card h-100">
+            <img src="{% static 'product6.jpg' %}" class="card-img-top" alt="Adult Wipes">
+            <div class="card-body">
+              <h5 class="card-title">Adult Wipes</h5>
+              <p class="card-text">Extra-large wipes for sensitive skin.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% include 'Footer.html' %}
+  <button id="scrollTopBtn" class="scroll-top-btn">
+    <i class="fas fa-angle-double-up"></i>
+  </button>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Spinner
+          window.addEventListener("load", function () {
+              document.body.classList.add("loaded");
+          });
+    // Spinner end
+    // Navbar
+    $(document).ready(function() {
+      $(window).scroll(function() {
+        var topNavbar = $("#top-navbar");
+        var mainNavbar = $("#main-navbar");
+        var combinedNavbar = $("#combined-navbar");
+        if ($(window).scrollTop() > 36) {
+          topNavbar.addClass("scrolled");
+          mainNavbar.addClass("scrolled");
+          combinedNavbar.addClass("scrolled");
+        } else {
+          topNavbar.removeClass("scrolled");
+          mainNavbar.removeClass("scrolled");
+          combinedNavbar.removeClass("scrolled");
+        }
+      });
+      $(".navbar-toggler").click(function () {
+        $("#combined-navbar").toggleClass("bg-custom");
+      });
+    });
+    $(document).ready(function() {
+      $(".navbar-nav .nav-link").click(function(event) {
+        var target = $(this.getAttribute("href"));
+        if (target.length) {
+          event.preventDefault(); 
+          $("html, body").animate({
+            scrollTop: target.offset().top - 56
+          }, 500); 
+        }
+        if ($(".navbar-toggler").is(":visible")) {
+          $(".navbar-toggler").click();
+        }
+      });
+    });
+    // Navbar end
+    // Scroll to top button 
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    window.addEventListener("scroll", function () { 
+      if (window.scrollY > 200) {
+        scrollTopBtn.classList.add("active");
+      } else {
+        scrollTopBtn.classList.remove("active");
+      }
+    });
+    scrollTopBtn.addEventListener("click", function () { 
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    // Scroll to top button close
+  </script>
+</body>
+</html>

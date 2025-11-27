@@ -1,0 +1,160 @@
+{% extends 'DashboardAdmin.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .text-purple {
+        color: purple;
+    }
+    .btn-purple {
+        background-color: purple;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-purple:hover {
+        background-color: rgb(108, 1, 108);
+        color: #fff;
+    }
+    .btn-purple:focus,
+    .btn-purple:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(128, 0, 128, 0.5); 
+    }
+    .form-control:focus {
+        border-color: purple;
+        box-shadow: 0 0 0 0.25rem rgba(128, 0, 128, 0.25);
+    }
+    #product-division {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    .input-group-text {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .input-group-text i {
+        color: purple;
+    }
+</style>
+<div class="main-container">
+    <div class="container-fluid py-5" style="min-height: 100vh;display: flex;align-items: center;justify-content: center;" id="product-division">
+        <div class="row w-100 justify-content-center mt-5">
+            <div class="col-sm-9 col-md-7 col-xl-5">
+            {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{message}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+            {% endif %}
+              <div class="card shadow p-4 rounded-4" style="background-color: #fff;border-radius: 10px;">
+                <h3 class="text-center mb-4 text-purple">Add Offer</h3>
+                <form method="post" id="form-discount">
+                  {% csrf_token %}
+                  <div class="mb-3">
+                    <label for="product-id" class="form-label">Product</label>
+                    <div class="input-group">
+                      <span class="input-group-text"> <i class="fas fa-box"></i></span>
+                      <select name="productId" class="form-control" id="product-id">
+                        <option value="" selected disabled>-- Select Product --</option>
+                        {% for p in products %}
+                        <option value="{{p.id}}" data-image-url="{{ p.image.url }}">{{p.name}}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <small id="error-product-id" class="text-danger"></small>
+                  </div>
+                  <div class="mb-3">
+                      <img src="" class="img-thumbnail mt-2" style="width: 125px; height: 125px;display: none;" id="img-thumbnail">
+                  </div>
+                  <div class="mb-3">
+                    <label for="discount-percentage" class="form-label">Discount</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-percent"></i></span>
+                      <input type="number" class="form-control" id="discount-percentage" name="discountPercentage" min="0.1" step="0.01" placeholder="Enter product discount">
+                    </div>
+                    <small id="error-discount-percentage" class="text-danger"></small>
+                  </div> 
+                  <button type="submit" class="btn btn-purple w-100">
+                      <i class="fas fa-plus-circle me-1"></i> Add
+                  </button>                                 
+                </form>
+              </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Validation
+    document.addEventListener("DOMContentLoaded", function () {
+        const formDiscount = document.getElementById('form-discount')
+        const productId = document.getElementById('product-id')
+        const errorProductId = document.getElementById('error-product-id')
+        const discountPercentage = document.getElementById('discount-percentage')
+        const errorDiscountPercentage = document.getElementById('error-discount-percentage')
+        function validateProductId() {
+            if (productId.value.trim() === "") {
+                productId.classList.remove("is-valid");
+                productId.classList.add("is-invalid");
+                errorProductId.innerHTML = "Product is required!";
+                return false;
+            }
+            else {
+                productId.classList.remove("is-invalid");
+                productId.classList.add("is-valid");
+                errorProductId.innerHTML = "";
+                return true;
+            }
+        }
+        function validateDiscountPercentage(){
+            if (discountPercentage.value.trim() === "") {
+                discountPercentage.classList.remove("is-valid");
+                discountPercentage.classList.add("is-invalid");
+                errorDiscountPercentage.innerHTML = "Discount is required!";
+                return false;
+            }
+            else {
+                discountPercentage.classList.remove("is-invalid");
+                discountPercentage.classList.add("is-valid");
+                errorDiscountPercentage.innerHTML = "";
+                return true;
+            }
+        }
+        productId.addEventListener("input", validateProductId);
+        discountPercentage.addEventListener("input", validateDiscountPercentage);
+        function validateForm() {
+            return validateProductId() && validateDiscountPercentage();
+        }
+        formDiscount.addEventListener('submit', function (event) {
+            validateProductId();
+            validateDiscountPercentage();
+            event.preventDefault();
+            if (!validateForm()) {
+            return;
+            }
+            else formDiscount.submit();
+        });
+    });
+    // Validation end
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const productDropdown = document.getElementById("product-id");
+      const thumbnail = document.getElementById("img-thumbnail");
+      productDropdown.addEventListener("change", function () {
+        const selectedOption = productDropdown.options[productDropdown.selectedIndex];
+        const imageUrl = selectedOption.getAttribute("data-image-url");
+        if (imageUrl) {
+          thumbnail.src = imageUrl;
+          thumbnail.style.display = "block";
+        } else {
+          thumbnail.style.display = "none";
+          thumbnail.src = "";
+        }
+      });
+    });
+</script>
+{% endblock content %}

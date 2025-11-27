@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <title>HygieCart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            overscroll-behavior: none;
+            opacity: 0.5;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        #spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        body.loaded #spinner {
+            display: none;
+        }
+        .spinner-border {
+            color: purple;
+        }
+        .vertical-nav {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 225px;
+            padding-top: 5px;
+            z-index: 1020;
+        }
+        .navbar {
+            background-color: #f5f5f5;
+        }
+        .main-container {
+            margin-left: 225px;
+        }
+        .logo {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        #chart-division {    
+            background-image: url('{% static "whiteBackground3.png" %}');
+            background-size: cover;
+        }
+        .dropdown-item:active {
+            background-color: purple;
+        }
+        @media (max-width: 991.9px) {
+            .vertical-nav {
+                display: none;
+            }
+            .horizontal-navbar {
+                margin-left: 0;
+            }
+            .main-container {
+                margin-left: 0;
+            }
+        }
+        @media (min-width: 992px) {
+            .horizontal-navbar {
+                margin-left: 225px;
+            }
+            .main-container {
+                margin-left: 225px;
+            }
+        }
+        .sidebar-collapse {
+            position: fixed;
+            top: 0;
+            left: -250px;
+            width: 250px;
+            height: 100vh;
+            overflow-y: auto;
+            transition: left 0.3s ease-in-out;
+            z-index: 1040;
+            background-color: #f5f5f5;
+        }
+        .sidebar-collapse.show {
+            left: 0;
+        }
+        .nav-item, .nav-link {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+            background: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Spinner overlay -->
+    <div id="spinner">
+        <div class="spinner-border" role="status"></div>
+    </div>
+    <!-- Vertical Navbar -->
+    <div class="navbar vertical-nav d-none d-lg-block navbar-light">
+        <a class="navbar-brand d-flex align-items-center mb-4">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+        <ul class="navbar-nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dashboard_admin' %}">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </a>
+            </li> 
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-category" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-tags mr-2"></i>Category
+                </a>
+                <div class="dropdown-menu" aria-labelledby="dropdownCategory">
+                    <a class="dropdown-item" href="{% url 'add_category' %}">Add Category</a>
+                    <a class="dropdown-item" href="{% url 'view_category' %}">View Category</a>
+                </div>
+            </li> 
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-product" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-box mr-2"></i>Product
+                </a>
+                <div class="dropdown-menu" aria-labelledby="dropdownProduct">
+                    <a class="dropdown-item" href="{% url 'add_product' %}">Add Product</a>
+                    <a class="dropdown-item" href="{% url 'view_product' %}">View Product</a>
+                </div>
+            </li>   
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_customer' %}">
+                    <i class="fas fa-user-friends mr-2"></i>Customer
+                </a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fa-solid fa-ticket-simple mr-2"></i>Coupon
+                </a>
+                <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+                    <a class="dropdown-item" href="{% url 'add_coupon' %}">Add Coupon</a>
+                    <a class="dropdown-item" href="{% url 'view_coupon' %}">View Coupon</a>
+                </div>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'discount_add' %}">
+                    <i class="fas fa-gift mr-2"></i>Offer
+                </a>
+            </li>    
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_return' %}">
+                  <i class="fas fa-undo mr-2"></i>Return Policy
+                </a>
+            </li>     
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dealer_view' %}">
+                    <i class="fa-solid fa-user-tie mr-2"></i>Dealer
+                </a>
+            </li>  
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'admin_chat_view' %}">
+                  <i class="fas fa-headset mr-2"></i>Customer Support
+                </a>
+            </li>  
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'orders_admin' %}">
+                    <i class="fas fa-shopping-bag mr-2"></i>Orders
+                </a>
+            </li>       
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'hub' %}">
+                    <i class="fas fa-network-wired mr-2"></i>Hub
+                </a>
+            </li>     
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'branch' %}">
+                    <i class="fas fa-code-branch mr-2"></i>Branch
+                </a>
+            </li>           
+        </ul>
+    </div>
+    <!-- Vertical navbar end -->
+    <!-- Horizontal Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light d-none d-lg-flex horizontal-navbar fixed-top">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="horizontal-navbar">
+            <ul class="navbar-nav mr-auto">
+                <a class="navbar-brand d-flex align-items-center">
+                    <span class="font-weight-bold">Admin Dashboard</span>
+                </a>
+            </ul>
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'logout_user' %}">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <!-- Horizondal navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light d-lg-none fixed-top top-navbar">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#combinedNavbar" aria-controls="combinedNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand d-flex align-items-center ml-2">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+    </nav>
+    <div class="collapse sidebar-collapse navbar-light" id="combinedNavbar">
+        <div class="text-right p-2">
+            <a class="btn border-0 shadow-none close-sidebar">
+                <i class="fa-solid fa-xmark text-dark"></i>
+            </a>  
+        </div>
+        <ul class="navbar-nav p-3">                
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dashboard_admin' %}">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </a>
+            </li> 
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-category" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-tags mr-2"></i>Category
+                </a>
+                <div class="dropdown-menu custom-dropdown-width" aria-labelledby="dropdownCategory">
+                    <a class="dropdown-item" href="{% url 'add_category' %}">Add Category</a>
+                    <a class="dropdown-item" href="{% url 'view_category' %}">View Category</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-product" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-box mr-2"></i>Product
+                </a>
+                <div class="dropdown-menu custom-dropdown-width" aria-labelledby="dropdownProduct">
+                    <a class="dropdown-item" href="{% url 'add_product' %}">Add Product</a>
+                    <a class="dropdown-item" href="{% url 'view_product' %}">View Product</a>
+                </div>
+            </li>   
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_customer' %}">
+                    <i class="fas fa-user-friends mr-2"></i>Customer
+                </a>
+            </li> 
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fa-solid fa-ticket-simple mr-2"></i>Coupon
+                </a>
+                <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+                    <a class="dropdown-item" href="{% url 'add_coupon' %}">Add Coupon</a>
+                    <a class="dropdown-item" href="{% url 'view_coupon' %}">View Coupon</a>
+                </div>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'discount_add' %}">
+                    <i class="fas fa-gift mr-2"></i>Offer
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_return' %}">
+                  <i class="fas fa-undo mr-2"></i>Return Policy
+                </a>
+            </li>  
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dealer_view' %}">
+                    <i class="fa-solid fa-user-tie mr-2"></i>Dealer
+                </a>
+            </li>    
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'admin_chat_view' %}">
+                  <i class="fas fa-headset mr-2"></i>Customer Support
+                </a>
+            </li>      
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'orders_admin' %}">
+                    <i class="fas fa-shopping-bag mr-2"></i>Orders
+                </a>
+            </li>      
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'hub' %}">
+                    <i class="fas fa-network-wired mr-2"></i>Hub
+                </a>
+            </li>  
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'branch' %}">
+                    <i class="fas fa-code-branch mr-2"></i>Branch
+                </a>
+            </li>  
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'logout_user' %}">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+    <!-- Combined Navbar end -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Spinner
+        window.addEventListener("load", function () {
+              document.body.classList.add("loaded");
+          });
+        // Spinner end
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggler = document.querySelector('.navbar-toggler');
+            const sidebar = document.getElementById('combinedNavbar');
+            const closeBtn = document.querySelector('.close-sidebar');
+            toggler.addEventListener('click', function () {
+                sidebar.classList.toggle('show');
+            });
+            closeBtn.addEventListener('click', function () {
+                sidebar.classList.remove('show');
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 991) {
+                    sidebar.classList.remove('show');
+                }
+            });
+        });
+    </script>
+    {% block content%}
+    <div class="main-container" id="chart-division">
+        <div class="container py-5">
+            <div class="row mt-5">
+                <div class="col-md-6" id="chart-category-sales">
+                    <div class="card shadow-sm p-3">
+                        <h5 class="text-center">Top Selling Categories</h5>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6" id="chart-monthly-orders">
+                    <div class="card shadow-sm p-3">
+                        <h5 class="text-center">Monthly Orders</h5>
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-6" id="chart-product-distribution">
+                    <div class="card shadow-sm p-3">
+                        <h5 class="text-center">Product Type Distribution</h5>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6" id="chart-payment-methods">
+                    <div class="card shadow-sm p-3">
+                        <h5 class="text-center">Payment Methods</h5>
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Chart
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: {{ bar_labels|safe }},
+                datasets: [{
+                    label: 'Units Sold',
+                    data: {{ bar_data|safe }},
+                    backgroundColor: 'rgba(79, 132, 150, 0.6)'
+                }]
+            },
+        });
+        const ctxLine = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: {{ line_labels|safe }},
+                datasets: [{
+                    label: 'Orders',
+                    data: {{ line_data|safe }},
+                    borderColor: 'rgb(50, 90, 110)',
+                    backgroundColor: 'rgba(50, 90, 110, 0.1)',
+                    fill: true
+                }]
+            },
+        });
+        const ctxPie = document.getElementById('pieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'pie',
+            data: {
+                labels: {{ pie_labels|safe }},
+                datasets: [{
+                    data: {{ pie_data|safe }},
+                    backgroundColor: ['#4f8496', '#50806e', '#a67b5b', '#d1a684', '#8884d8', '#ff8042']
+                }]
+            },
+        });
+        const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+        new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: {{ doughnut_labels|safe }},
+                datasets: [{
+                    data: {{ doughnut_data|safe }},
+                    backgroundColor: ['#2c3e50', '#1abc9c', '#f39c12', '#c0392b']
+                }]
+            },
+        });
+        // Chart end
+    </script>     
+    {% endblock content %}
+</body>
+</html>

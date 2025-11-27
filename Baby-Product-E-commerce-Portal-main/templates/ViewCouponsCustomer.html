@@ -1,0 +1,73 @@
+{% extends 'ViewCategoryCustomer.html' %}
+{% block content %}
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+{% load static %}
+<style>
+    .coupon-hero {
+        background: url('{% static "view_coupons_customer_background.png" %}') center/cover no-repeat;
+        background-color: rgba(0, 0, 0, 0.3);
+        background-blend-mode: darken;
+        background-position: center;
+        aspect-ratio: 20 / 6;
+        width: 100%;
+        overflow: hidden;
+        margin-top: 66px;
+    }
+    #coupon-division {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+    }
+    @media (max-width: 767.9px) {
+        .coupon-hero h1{
+            font-size: x-large;
+        }
+        .coupon-hero p {
+            font-size: small;
+        }
+    }
+    @media (min-width: 768px) {
+        .coupon-empty {
+            font-size: large;
+        }
+    }
+</style>
+<div class="coupon-hero text-white text-center d-flex align-items-center justify-content-center">
+    <div>
+        <h1 class="display-5 fw-bold">Your Available Coupons</h1>
+        <p class="lead">Browse and manage your exclusive discount coupons. Don’t miss out—save more on your next purchase!</p>
+    </div>           
+</div>
+<div class="container-fluid py-5" id="coupon-division">
+    <div class="container">
+        {% if coupon_assigned %}
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered" style="text-align: center;">
+                <thead class="text-light" style="background-color: #d63384;">
+                    <tr>
+                        <th scope="col" style="width: 12%;vertical-align: middle;">Coupon</th>
+                        <th scope="col" style="width: 16%;vertical-align: middle;">Code</th>
+                        <th scope="col" style="width: 12%;vertical-align: middle;">Discount</th>
+                        <th scope="col" style="width: 12%;vertical-align: middle;">Validity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in coupon_assigned %}
+                    <tr>
+                        <td style="width: 25%;vertical-align: middle;">{{c.coupon.name}}</td>
+                        <td style="width: 25%;vertical-align: middle;">{{c.coupon.code}}</td>
+                        <td style="width: 25%;vertical-align: middle;">{{c.coupon.discount_percent}}%</td>
+                        <td style="width: 25%;vertical-align: middle;">{{c.coupon.valid_until}}</td>                        
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <center>
+        <p class="coupon-empty mb-5">It looks like you haven't purchased five or more products in the past month. Explore our wide selection and find something special today!</p>
+        <p class="coupon-empty">Your coupons list is empty.</p>
+        </center>
+        {% endif %} 
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,109 @@
+{% extends 'DashboardAdmin.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .text-purple {
+        color: purple;
+    }
+    .btn-purple {
+        background-color: purple;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-purple:hover {
+        background-color: rgb(108, 1, 108);
+        color: #fff;
+    }
+    .btn-purple:focus,
+    .btn-purple:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(128, 0, 128, 0.5); 
+    }
+    .form-control:focus {
+        border-color: purple;
+        box-shadow: 0 0 0 0.25rem rgba(128, 0, 128, 0.25);
+    }
+    #chat-division {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    #chat-box {
+      overflow-y: auto;
+      flex-grow: 1;
+      min-height: 0;
+    }
+    .list-group-item.active {
+      background-color: violet;
+      border: none;
+    }
+</style>
+<div class="main-container">
+    <div class="container-fluid py-5" style="min-height: 100vh;display: flex;align-items: center;justify-content: center;" id="chat-division">
+        <div class="row w-100 mt-5">
+            <div class="col-md-4 mb-2">
+              <div class="card shadow" style="height: 600px;">
+                <div class="card-header text-white" style="background-color: purple;">
+                  <h5 class="mb-0">Chat List</h5>
+                </div>
+                <div class="card-body overflow-auto p-2">
+                  <ul class="list-group">
+                    {% for cust in customers %}
+                      <li class="list-group-item {% if selected_customer and cust == selected_customer %}active{% endif %} mb-2">
+                        <a href="{% url 'admin_chat_with_customer' cust.id %}" class="text-decoration-none {% if selected_customer and cust == selected_customer %}text-white{% else %}text-dark{% endif %}">
+                          {{ cust.customer.name }}
+                        </a>
+                      </li>
+                    {% empty %}
+                      <li class="list-group-item">No chat history found.</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-8 mb-2">
+              {% if selected_customer %}
+                <div class="card shadow d-flex flex-column" style="height: 600px;">
+                  <div class="card-header text-white" style="background-color: purple;">
+                    <h5 class="mb-0">Chat with {{ selected_customer.customer.name }}</h5>
+                  </div>
+                  <div id="chat-box" class="flex-grow-1" style="height: 500px; padding: 1rem; display: flex; flex-direction: column-reverse; overflow-y: auto;">
+                    {% for msg in messages %}
+                    <div class="mb-2 d-flex flex-column {% if msg.sender == request.user %}align-items-end{% else %}align-items-start{% endif %}">
+                      <div class="d-flex {% if msg.sender == request.user %}justify-content-end{% else %}justify-content-start{% endif %} w-100">
+                        <div class="p-2 px-3 rounded text-white {% if msg.sender == request.user %}bg-primary{% else %}bg-secondary{% endif %}">
+                          {{ msg.message }}
+                        </div>
+                      </div>
+                      <div class="text-muted small mt-1">
+                        {{ msg.timestamp|date:"d/m/Y H:i" }}
+                      </div>
+                    </div>
+                    {% endfor %}                  
+                  </div>
+                  <form method="post" class="border-top p-3 d-flex">
+                    {% csrf_token %}
+                    <input type="hidden" name="customer_id" value="{{ selected_customer.id }}">
+                    <input type="text" name="message" class="form-control me-2" placeholder="Type your reply..." required>
+                    <button class="btn btn-purple ml-1" type="submit">Send</button>
+                </form>
+                
+                </div>
+              {% else %}
+                <div class="card shadow h-100 d-flex align-items-center justify-content-center">
+                  <p class="p-4 text-muted">Select a customer to view and reply to messages.</p>
+                </div>
+              {% endif %}
+            </div>
+        </div>             
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const chatBox = document.getElementById('chat-box');
+      if (chatBox) {
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    });
+</script>
+{% endblock content %}

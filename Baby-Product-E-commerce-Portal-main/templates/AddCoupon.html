@@ -1,0 +1,180 @@
+{% extends 'DashboardAdmin.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .text-purple {
+        color: purple;
+    }
+    .btn-purple {
+        background-color: purple;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-purple:hover {
+        background-color: rgb(108, 1, 108);
+        color: #fff;
+    }
+    .btn-purple:focus,
+    .btn-purple:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(128, 0, 128, 0.5); 
+    }
+    .form-control:focus {
+        border-color: purple;
+        box-shadow: 0 0 0 0.25rem rgba(128, 0, 128, 0.25);
+    }
+    #coupon-division {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    .input-group-text {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .input-group-text i {
+        color: purple;
+    }
+    @media (min-width: 1200px) {
+        .card {
+            min-width: 400px;
+        }
+    }
+    @media (min-width: 992px) and (max-width: 1199.9px){
+        .card {
+            min-width: 375px;
+        }
+    }
+    @media (min-width: 768px) and (max-width: 991.9px){
+        .card {
+            min-width: 350px;
+        }
+    }
+    @media (max-width: 575.9px){
+        .card h3{
+            font-size: x-large;
+        }
+    }
+</style>
+<div class="main-container">
+    <div class="container-fluid py-5" style="min-height: 100vh;display: flex;align-items: center;justify-content: center;" id="coupon-division">
+        <div class="row w-100 justify-content-center mt-5">
+            <div>
+            {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{message}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+            {% endif %}
+              <div class="card shadow p-4 rounded-4" style="background-color: #fff;border-radius: 10px;">
+                <h3 class="text-center mb-4 text-purple">Add Coupon</h3>
+                <form method="post" id="form-add-coupon">
+                  {% csrf_token %}
+                  <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-ticket-simple"></i></span>
+                        <input type="text" class="form-control" id="name" placeholder="Enter coupon name" name="name">
+                    </div>
+                    <small id="name-error" class="text-danger"></small>                    
+                  <div class="mb-3">
+                      <label for="discount-percent" class="form-label"></label>
+                      <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-percent"></i></span>
+                        <input type="number" class="form-control" id="discount-percent" name="discountPercent" placeholder="Enter discount percentage">
+                      </div>   
+                    <small id="discount-percent-error" class="text-danger"></small>                    
+                  </div>
+                  <div class="mb-3">
+                      <label for="valid-until" class="form-label">Validity</label>
+                      <div class="input-group">
+                          <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                          <input type="date" class="form-control" id="valid-until" name="validUntil" min="">
+                      </div>
+                      <small id="valid-until-error" class="text-danger"></small> 
+                  </div>
+                  <button type="submit" class="btn btn-purple w-100">
+                      <i class="fas fa-plus-circle me-1"></i> Add
+                  </button>                                 
+                </form>
+              </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Validation
+    document.addEventListener("DOMContentLoaded", function () {
+        const formAddCoupon = document.getElementById('form-add-coupon')
+        const name = document.getElementById('name')
+        const nameError = document.getElementById('name-error')
+        const discountPercent = document.getElementById('discount-percent')
+        const discountPercentError = document.getElementById('discount-percent-error')
+        const validUntil = document.getElementById('valid-until')
+        const validUntilError = document.getElementById('valid-until-error')
+        function validateName() {
+            if (name.value.trim() === "") {
+              name.classList.add("is-invalid");
+              nameError.innerHTML = "Coupon name is required!";
+              return false;
+            }
+            else {
+                name.classList.remove("is-invalid");
+                nameError.innerHTML = "";
+                return true;
+            }
+        }
+        function validateDiscountPercent() {
+            if (discountPercent.value.trim() === "") {
+              discountPercent.classList.add("is-invalid");
+              discountPercentError.innerHTML = "Discount percentage is required!";
+              return false;
+            }
+            else {
+                discountPercent.classList.remove("is-invalid");
+                discountPercentError.innerHTML = "";
+                return true;
+            }
+        }
+        function validateValidUntil() {
+            if (validUntil.value.trim() === "") {
+              validUntil.classList.add("is-invalid");
+              validUntilError.innerHTML = "Validity is required!";
+              return false;
+            }
+            else {
+                validUntil.classList.remove("is-invalid");
+                validUntilError.innerHTML = "";
+                return true;
+            }
+        }
+        name.addEventListener("input", validateName);
+        discountPercent.addEventListener("input", validateDiscountPercent);
+        validUntil.addEventListener("input", validateValidUntil);
+        function validateForm() {
+            return validateName() && validateDiscountPercent() && validateValidUntil();
+        }
+        formAddCoupon.addEventListener('submit', function (event) {
+            validateName();
+            validateDiscountPercent();
+            validateValidUntil();
+            event.preventDefault();
+            if (!validateForm()) {
+                return;
+            }
+            else formAddCoupon.submit();
+        });
+    });
+    // Validation end
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("valid-until").setAttribute('min', today);
+    });
+</script>
+{% endblock content %}

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <title>HygieCart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            overscroll-behavior: none;
+            opacity: 0.5;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        #spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        body.loaded #spinner {
+            display: none;
+        }
+        .spinner-border {
+            color: #d6336c;
+        }
+        .logo {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .navbar-toggler {
+            border-color: white !important;
+        }
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba(255, 255, 255, 1)' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E") !important;
+        }
+        .footer {
+            background-color: #d6336c;
+            position: relative;
+            padding: 44px;
+        }
+        .footer-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        .footer-text {
+            font-size: 1rem;
+            color: white;
+        }
+        .footer-icon {
+            font-size: 1.4rem;
+            color: white;
+            transition: color 0.3s ease;
+        }
+        .footer-icon:hover {
+            color: white;
+        }
+        #footerLogo {
+            width: 80px;  
+            height: 80px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 3px solid white; 
+        }
+        #navbar {
+            background-color: #d6336c;
+        }
+        .news-card:hover {
+            transition: 0.3s ease-in-out;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        .news-banner {
+            background-image: url('{% static "news.png" %}');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: white;
+            aspect-ratio: 25 / 6;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 66px;
+        }
+        .news-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+        .news-card {
+            display: flex;
+            flex-direction: column;
+        }
+        .news-card .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .btn-outline-pink {
+            color: #d63384;
+            border-color: #d63384;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-pink:hover {
+            color: #fff;
+            background-color: #d63384;
+            border-color: #d63384;
+        }
+        .news-section {
+            background-image: url('{% static "whiteBackground3.png" %}');
+            background-size: cover;
+        }
+        .news-section img {
+            height: 300px;
+        }
+        .dropdown-item:active {
+            background-color: #d6336c;
+        }
+        @media (max-width: 767.9px) {
+            .footer {
+                padding-left: 10px; 
+            }
+        }
+        @media (min-width: 768px) {
+            .third {
+                display: flex;
+                justify-content: end;
+            }
+            .footer-img {
+                text-align: center;
+            }
+        }
+        @media (min-width: 992px) {
+            .second {
+                display: flex;
+                justify-content: center;
+                padding-left: 60px;
+            }
+        }
+        @media (min-width: 768px) and (max-width:991.9px){
+            .second {
+                display: flex;
+                justify-content: center;
+                padding-left: 44px;
+            }
+        }
+        @media (max-width: 767.9px) {
+            .news-banner h1 {
+                font-size: x-large;
+            }
+            .news-banner p {
+                font-size: small;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Spinner overlay -->
+    <div id="spinner">
+        <div class="spinner-border" role="status"></div>
+    </div>
+    <!-- Spinner  overlay end-->
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="navbar">
+        <a class="navbar-brand d-flex align-items-center">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-navbar">
+          <ul class="navbar-nav ml-auto"> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'index' %}">
+                    <i class="fas fa-house mr-1"></i> Home
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'about' %}">
+                    <i class="fas fa-circle-info mr-1"></i> About
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'news' %}">
+                    <i class="fas fa-newspaper mr-1"></i> News
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'blog' %}">
+                    <i class="fas fa-blog mr-1"></i> Blog
+                </a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-user-plus mr-1"></i> SignUp
+                </a>
+                <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+                    {% for r in role %}
+                    <a class="dropdown-item" href="{% url 'registration' r.id %}">{{r.role_name}}</a>
+                    {% endfor %}
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'login_page' %}">
+                    <i class="fas fa-right-to-bracket mr-1"></i> Login
+                </a>
+            </li>
+          </ul>    
+        </div>
+    </nav>
+    <!-- Navbar end -->
+    <section class="news-banner position-relative text-white py-5">
+        <div class="container position-relative z-index-2" style="z-index: 2;">
+          <div class="text-center">
+            <h1 class="mb-2 display-5 fw-bold">Latest News & Updates</h1>
+            <p class="lead fst-italic">"Because care doesn't end at the product – it begins with staying informed."</p>
+          </div>
+        </div>
+    </section>      
+    <section class="news-section py-5">
+        <div class="container">
+          <div class="row">
+            <div class="col-md-4 mb-4">
+              <div class="card h-100 shadow-sm news-card">
+                <img src="{% static 'newsProduct1.jpg' %}" class="card-img-top" alt="News Image">
+                <div class="card-body">
+                  <h5 class="card-title">Introducing Ultra-Soft Sanitary Pads</h5>
+                  <p class="card-text">We’ve launched a new line of ultra-soft sanitary pads for better comfort and protection.</p>
+                  <a  class="btn btn-sm btn-outline-pink">Read More</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-4">
+              <div class="card h-100 shadow-sm news-card">
+                <img src="{% static 'newsProduct2.png' %}" class="card-img-top" alt="News Image">
+                <div class="card-body">
+                  <h5 class="card-title">Special Discounts on Baby Wipes</h5>
+                  <p class="card-text">Get up to 30% off on our range of baby wipes — offer valid this week only!</p>
+                  <a class="btn btn-sm btn-outline-pink">Read More</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-4">
+              <div class="card h-100 shadow-sm news-card">
+                <img src="{% static 'newsProduct3.png' %}" class="card-img-top" alt="News Image">
+                <div class="card-body">
+                  <h5 class="card-title">Bulk Orders Now Available</h5>
+                  <p class="card-text">Wholesale pricing now open for baby diapers, tissues, and adult wipes. Enquire today!</p>
+                  <a  class="btn btn-sm btn-outline-pink">Read More</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </section>   
+    {% include 'Footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Spinner
+        window.addEventListener("load", function () {
+              document.body.classList.add("loaded");
+          });
+        // Spinner end
+    </script>   
+</body>
+</html>

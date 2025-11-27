@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <title>HygieCart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            overscroll-behavior: none;
+            opacity: 0.5;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        #spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        body.loaded #spinner {
+            display: none;
+        }
+        .spinner-border {
+            color: purple;
+        }
+        .vertical-nav {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 225px;
+            padding-top: 5px;
+            z-index: 1020;
+        }
+        .navbar {
+            background-color: #f5f5f5;
+        }
+        .main-container {
+            margin-left: 225px;
+        }
+        #hub-division {
+            background-image: url('{% static "whiteBackground3.png" %}');
+            background-size: cover;
+            padding-top: 96px;
+            padding-bottom: 48px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .dropdown-item:active {
+            background-color: purple;
+        }
+        .sidebar-collapse {
+            position: fixed;
+            top: 0;
+            left: -250px;
+            width: 250px;
+            height: 100vh;
+            overflow-y: auto;
+            transition: left 0.3s ease-in-out;
+            z-index: 1040;
+            background-color: #f5f5f5;
+        }
+        .sidebar-collapse.show {
+            left: 0;
+        }
+        .nav-item, .nav-link {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+            background: none !important;
+        }
+        @media (max-width: 991.9px) {
+            .vertical-nav {
+                display: none;
+            }
+            .horizontal-navbar {
+                margin-left: 0;
+            }
+            .main-container {
+                margin-left: 0;
+            }
+        }
+        @media (min-width: 992px) {
+            .horizontal-navbar {
+                margin-left: 225px;
+            }
+            .main-container {
+                margin-left: 225px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="spinner">
+        <div class="spinner-border" role="status"></div>
+    </div>
+    <div class="navbar vertical-nav d-none d-lg-block navbar-light">
+        <a class="navbar-brand d-flex align-items-center mb-4">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+        <ul class="navbar-nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dashboard_hub' %}">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </a>
+            </li>   
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'orders_hub' %}">
+                    <i class="fas fa-shopping-bag mr-2"></i>Orders
+                </a>
+            </li>     
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'delivery_agent' %}">
+                    <i class="fas fa-motorcycle mr-2"></i>Delivery Agent
+                </a>
+            </li>        
+        </ul>
+    </div>
+    <nav class="navbar navbar-expand-lg navbar-light d-none d-lg-flex horizontal-navbar fixed-top">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="horizontal-navbar">
+            <ul class="navbar-nav mr-auto">
+                <a class="navbar-brand d-flex align-items-center">
+                    <span class="font-weight-bold">Hub Dashboard</span>
+                </a>
+            </ul>
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'logout_user' %}">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <nav class="navbar navbar-expand-lg navbar-light d-lg-none fixed-top top-navbar">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#combinedNavbar" aria-controls="combinedNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand d-flex align-items-center ml-2">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+    </nav>
+    <div class="collapse sidebar-collapse navbar-light" id="combinedNavbar">
+        <div class="text-right p-2">
+            <a class="btn border-0 shadow-none close-sidebar">
+                <i class="fa-solid fa-xmark text-dark"></i>
+            </a>  
+        </div>
+        <ul class="navbar-nav p-3">                
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dashboard_hub' %}">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </a>
+            </li>  
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'orders_hub' %}">
+                    <i class="fas fa-shopping-bag mr-2"></i>Orders
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'delivery_agent' %}">
+                    <i class="fas fa-motorcycle mr-2"></i>Delivery Agent
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'logout_user' %}">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        window.addEventListener("load", function () {
+              document.body.classList.add("loaded");
+          });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggler = document.querySelector('.navbar-toggler');
+            const sidebar = document.getElementById('combinedNavbar');
+            const closeBtn = document.querySelector('.close-sidebar');
+            toggler.addEventListener('click', function () {
+                sidebar.classList.toggle('show');
+            });
+            closeBtn.addEventListener('click', function () {
+                sidebar.classList.remove('show');
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 991) {
+                    sidebar.classList.remove('show');
+                }
+            });
+        });
+    </script>
+    {% block content%}
+    <div class="main-container" id="hub-division">
+        <h1>Welcome.</h1>
+    </div> 
+    {% endblock content %}
+</body>
+</html>

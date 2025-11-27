@@ -1,0 +1,312 @@
+{% extends 'DashboardAdmin.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .text-purple {
+        color: purple;
+    }
+    .btn-purple {
+        background-color: purple;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-purple:hover {
+        background-color: rgb(108, 1, 108);
+        color: #fff;
+    }
+    .btn-purple:focus,
+    .btn-purple:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(128, 0, 128, 0.5); 
+    }
+    .form-control:focus {
+        border-color: purple;
+        box-shadow: 0 0 0 0.25rem rgba(128, 0, 128, 0.25);
+    }
+    #product-division {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    .input-group-text {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .input-group-text i {
+        color: purple;
+    }
+</style>
+<div class="main-container">
+    <div class="container-fluid py-5" style="min-height: 100vh;display: flex;align-items: center;justify-content: center;" id="product-division">
+        <div class="row w-100 justify-content-center mt-5">
+            <div class="col-sm-9 col-md-7 col-xl-5">
+            {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{message}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+            {% endif %}
+              <div class="card shadow p-4 rounded-4" style="background-color: #fff;border-radius: 10px;">
+                <h3 class="text-center mb-4 text-purple">Edit Product</h3>
+                <form method="post" enctype="multipart/form-data" id="form-add-product">
+                  {% csrf_token %}
+                  <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-box"></i></span>
+                      <input type="text" class="form-control" id="name" placeholder="Enter product name" name="name" value="{{product.name}}">
+                    </div>
+                    <small id="name-error" class="text-danger"></small>
+                  </div>
+                  <div class="mb-3">
+                      <label for="description" class="form-label">Description</label>
+                      <div class="input-group">
+                          <span class="input-group-text"><i class="fas fa-align-left"></i></span>
+                          <textarea class="form-control" id="description" name="description" placeholder="Enter description">{{product.description}}</textarea>
+                      </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="size" class="form-label">Size</label>
+                    <div class="input-group">
+                      <span class="input-group-text"> <i class="fa fa-arrows-alt"></i></span>
+                      <select name="size" class="form-control" id="size">
+                        <option value="XS" {% if product.size == 'XS' %} selected {% endif %}>XS</option>
+                        <option value="S" {% if product.size == 'S' %} selected {% endif %}>S</option>
+                        <option value="M" {% if product.size == 'M' %} selected {% endif %}>M</option>
+                        <option value="L" {% if product.size == 'L' %} selected {% endif %}>L</option>
+                        <option value="XL" {% if product.size == 'XL' %} selected {% endif %}>XL</option>
+                        <option value="XXL" {% if product.size == 'XXL' %} selected {% endif %}>XXL</option>
+                      </select>
+                    </div>
+                    <small id="size-error" class="text-danger"></small>
+                  </div>
+                  <div class="mb-3">
+                      <label for="image" class="form-label">Image</label>
+                      <div class="input-group">
+                          <span class="input-group-text"><i class="fas fa-image"></i></span>
+                          <input type="file" class="form-control" id="image" name="image" onchange="previewImage(event)">
+                      </div>
+                      {% if product.image %}
+                        <img src="{{product.image.url}}" class="img-thumbnail mt-2" style="width: 125px; height: 125px;" id="img-thumbnail">
+                      {% else %}
+                      <img src="" class="img-thumbnail mt-2" style="width: 125px; height: 125px;display: none;" id="img-thumbnail">
+                      {% endif %}
+                  </div>
+                  <div class="mb-3">
+                    <label for="price" class="form-label">Price</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-wallet"></i></span>
+                      <input type="number" class="form-control" id="price" name="price" min="0" step="0.01" placeholder="Enter product price" value="{{product.price}}">
+                    </div>
+                    <small id="price-error" class="text-danger"></small>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label d-block">Tax Type</label>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="taxable" id="taxable-yes" value="true"
+                             {% if product.is_taxable %}checked{% endif %}>
+                      <label class="form-check-label" for="taxable-yes">Taxable</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="taxable" id="taxable-no" value="false"
+                             {% if not product.is_taxable %}checked{% endif %}>
+                      <label class="form-check-label" for="taxable-no">Non-Taxable</label>
+                    </div>
+                  </div>
+                  
+                  <div class="mb-3" id="gst-percentage-group" style="display: {% if product.is_taxable %}block{% else %}none{% endif %};">
+                    <label for="gst-percentage" class="form-label">GST Percentage</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-percent"></i></span>
+                      <input type="number" class="form-control" id="gst-percentage" name="gstPercentage" min="0" step="0.01"
+                             value="{{ product.gst_percentage|default:'' }}" placeholder="Enter GST %">
+                    </div>
+                    <small id="gst-error" class="text-danger"></small>
+                  </div>                  
+                  <div class="mb-3">
+                    <label for="brand" class="form-label">Brand</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fa fa-tag"></i></span>
+                      <input type="text" class="form-control" id="brand" name="brand" placeholder="Enter product brand" value="{{product.brand}}">
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="stock" class="form-label">Stock</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-boxes"></i></span>
+                      <input type="number" class="form-control" id="stock" name="stock" min="0" placeholder="Enter available stock quantity" value="{{product.stock}}">
+                    </div>
+                    <small id="stock-error" class="text-danger"></small>
+                  </div>
+                  <div class="mb-3">
+                    <label for="category-id" class="form-label">Category</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-tag"></i></span>
+                        <select class="form-control" id="category-id" name="categoryId">
+                            {% for c in category %}
+                            {% if c.id == product.category.id %}
+                            <option value="{{c.id}}" selected>{{c.name}}</option>
+                            {% else %}
+                            <option value="{{c.id}}">{{c.name}}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <small id="category-error" class="text-danger"></small>
+                  </div>
+                  <button type="submit" class="btn btn-purple w-100">
+                    <i class="fa-solid fa-circle-check me-1"></i> Save
+                  </button>                                 
+                </form>
+              </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Validation
+    document.addEventListener("DOMContentLoaded", function () {
+        const formAddProduct = document.getElementById('form-add-product')
+        const name = document.getElementById('name')
+        const nameError = document.getElementById('name-error')
+        const existingProducts = {{ existing_products|safe }};
+        const category = document.getElementById('category-id')
+        const categoryError = document.getElementById('category-error')
+        const stock = document.getElementById('stock')
+        const stockError = document.getElementById('stock-error')
+        const price = document.getElementById('price')
+        const priceError = document.getElementById('price-error')
+        const taxableYes = document.getElementById('taxable-yes')
+        const gstPercentage = document.getElementById('gst-percentage')
+        const gstError = document.getElementById('gst-error')
+        function validateProduct() {
+            if (name.value.trim() === "") {
+              name.classList.add("is-invalid");
+              nameError.innerHTML = "Product name is required!";
+              return false;
+            } else if (existingProducts.includes(name.value.trim())) {
+                name.classList.add("is-invalid");
+                nameError.innerHTML = "Product already exists!";
+                return false;
+            }
+            else {
+                name.classList.remove("is-invalid");
+                nameError.innerHTML = "";
+                return true;
+            }
+        }
+        function validateCategory(){
+            if (category.value.trim() === "") {
+              category.classList.add("is-invalid");
+              categoryError.innerHTML = "Category is required!";
+              return false;
+            }
+            else {
+                category.classList.remove("is-invalid");
+                categoryError.innerHTML = "";
+                return true;
+            }
+        }
+        function validateStock(){
+            if (stock.value.trim() === "") {
+              stock.classList.add("is-invalid");
+              stockError.innerHTML = "Stock field cannot be empty!";
+              return false;
+            }
+            else {
+                stock.classList.remove("is-invalid");
+                stockError.innerHTML = "";
+                return true;
+            }
+        }
+        function validatePrice(){
+            if (price.value.trim() === "") {
+              price.classList.add("is-invalid");
+              priceError.innerHTML = "Price field cannot be empty!";
+              return false;
+            }
+            else {
+                price.classList.remove("is-invalid");
+                priceError.innerHTML = "";
+                return true;
+            }
+        }
+        function validateGST() {
+          if (taxableYes.checked) {
+              if (gstPercentage.value.trim() === "") {
+                  gstPercentage.classList.add("is-invalid");
+                  gstError.innerHTML = "GST percentage is required for taxable products!";
+                  return false;
+              }
+              else if (isNaN(gstPercentage.value) || Number(gstPercentage.value) < 0) {
+                  gstPercentage.classList.add("is-invalid");
+                  gstError.innerHTML = "Enter a valid GST percentage!";
+                  return false;
+              } else {
+                  gstPercentage.classList.remove("is-invalid");
+                  gstError.innerHTML = "";
+                  return true;
+              }
+          } else {
+              gstPercentage.classList.remove("is-invalid");
+              gstError.innerHTML = "";
+              return true;
+          }
+        }
+        name.addEventListener("input", validateProduct);
+        category.addEventListener("input", validateCategory);
+        price.addEventListener("input", validatePrice);
+        stock.addEventListener("input", validateStock);
+        gstPercentage.addEventListener("input", validateGST);
+        function validateForm() {
+                return validateProduct() && validateCategory() && validatePrice() && validateStock() && validateGST();
+          }
+        formAddProduct.addEventListener('submit', function (event) {
+            validateProduct();
+            validateCategory();
+            validatePrice();
+            validateStock();
+            validateGST();
+            event.preventDefault();
+            if (!validateForm()) {
+                return;
+            }
+            else formAddProduct.submit();
+        });
+    });
+    // Validation end
+    // Image display
+    function previewImage(event) {
+        const fileInput = event.target;
+        const previewImg = document.getElementById('img-thumbnail');
+        const file = fileInput.files[0];
+
+        if (file) {
+            previewImg.src = URL.createObjectURL(file);
+            previewImg.style.display = 'block';
+        } else {
+            previewImg.src = '';
+            previewImg.style.display = 'none';
+        }
+    }
+    // Image display end
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const taxableYes = document.getElementById('taxable-yes');
+    const taxableNo = document.getElementById('taxable-no');
+    const gstGroup = document.getElementById('gst-percentage-group');
+    taxableYes.addEventListener('change', function () {
+      gstGroup.style.display = 'block';
+    });
+    taxableNo.addEventListener('change', function () {
+      gstGroup.style.display = 'none';
+      document.getElementById('gst-percentage').value = '';
+    });
+  });
+</script>
+{% endblock content %}

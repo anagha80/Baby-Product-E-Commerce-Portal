@@ -1,0 +1,283 @@
+{% extends 'dashboard_hub.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .btn-purple {
+        background-color: purple;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-purple:hover {
+        background-color: rgb(108, 1, 108);
+        color: #fff;
+    }
+    .btn-purple:focus,
+    .btn-purple:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(128, 0, 128, 0.5); 
+    }
+    .main-container {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+        padding-top: 96px;
+        padding-bottom: 48px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .form-control:focus {
+        border-color: purple;
+        box-shadow: 0 0 0 0.25rem rgba(128, 0, 128, 0.25);
+    }
+    .text-purple {
+        color: purple;
+    }
+    @media (min-width: 768px) and (max-width: 1199.9px){
+        .card-size {
+            max-width: 475px;
+        }
+    }
+    @media (min-width: 1200px) {
+        .card-size {
+            max-width: 500px;
+        }
+    }
+</style>
+<div class="main-container" >
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-8 col-md-7 col-lg-7 col-xl-6 card-size">
+              {% if messages %}
+                {% for message in messages %}
+                  {% if message.tags == 'error' %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{message}}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                  {% else %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{message}}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+              <div class="card shadow p-4 rounded-4" style="background-color: #fff;border-radius: 10px;">
+                <h3 class="text-center mb-5 text-purple">Delivery Agent</h3>
+                <form method="post" enctype="multipart/form-data" id="add-delivery-agent-form">
+                  {% csrf_token %}
+                  <div class="form-group">
+                    <label for="name"><i class="fas fa-user mr-2"></i>Name</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Enter name of delivery agent">
+                    <small id="name-error" class="text-danger"></small>
+                  </div>   
+                  <div class="form-group">
+                    <label for="username"><i class="fa-solid fa-circle-user mr-2"></i>Username</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter username">
+                    <small id="username-error" class="text-danger"></small>
+                  </div>
+                  <div class="form-group">
+                    <label for="phone"><i class="fa-solid fa-phone mr-2"></i>Phone</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="Enter phone number">
+                    <small id="phone-error" class="text-danger"></small>
+                  </div>
+                  <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope mr-2"></i>Email</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="example@mail.com">
+                    <small id="email-error" class="text-danger"></small>
+                  </div>   
+                  <div class="form-group">
+                    <label for="address"><i class="fas fa-map-marker-alt mr-2"></i>Address</label>
+                    <textarea class="form-control" id="address" name="address" placeholder="Enter address"></textarea>
+                    <small id="address-error" class="text-danger"></small>
+                  </div>  
+                  <div class="form-group">
+                    <label for="vehicle-number"><i class="fas fa-car mr-2"></i>Vehicle number</label>
+                    <input type="text" class="form-control" id="vehicle-number" name="vehicle_number" placeholder="Enter vehicle number">
+                    <small id="vehicle-number-error" class="text-danger"></small>
+                  </div>  
+                  <div class="form-group">
+                    <label for="license"><i class="fas fa-id-card mr-2"></i>Upload License</label>
+                    <input type="file" class="form-control" id="license" name="license" style="min-height: 43px;">
+                    <small id="license-error" class="text-danger"></small>
+                  </div>          
+                  <button type="submit" class="btn btn-purple w-100">
+                    <i class="fas fa-plus-circle mr-1"></i> Save
+                  </button>                      
+                </form>
+              </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const addDeliveryAgentForm = document.getElementById('add-delivery-agent-form')
+      const name = document.getElementById('name')
+      const nameError = document.getElementById('name-error')
+      const username = document.getElementById('username')
+      const usernameError = document.getElementById('username-error')
+      const existingUsernames = {{ existing_usernames|safe }};
+      const phone = document.getElementById('phone')
+      const phoneError = document.getElementById('phone-error')
+      const existingPhones = {{ existing_phones|safe }};
+      const email = document.getElementById('email')
+      const emailError = document.getElementById('email-error')
+      const existingEmails = {{ existing_emails|safe }};
+      const address = document.getElementById('address')
+      const addressError = document.getElementById('address-error')
+      const vehicleNumber = document.getElementById('vehicle-number')
+      const vehicleNumberError = document.getElementById('vehicle-number-error')
+      const license = document.getElementById('license')
+      const licenseError = document.getElementById('license-error')
+      function validateName() {
+        if (name.value.trim() === "") {
+          name.classList.remove("is-valid");
+          name.classList.add("is-invalid");
+          nameError.innerHTML = "Name is required!";
+          return false;
+        } 
+        else {
+          name.classList.remove("is-invalid");
+          name.classList.add("is-valid");
+          nameError.innerHTML = "";
+          return true;
+        }
+      }
+      function validateUsername() {
+        if (username.value.trim() === "") {
+          username.classList.remove("is-valid");
+          username.classList.add("is-invalid");
+          usernameError.innerHTML = "Username is required!";
+          return false;
+        }  
+        else if (existingUsernames.includes(username.value.trim())) {
+          username.classList.remove("is-valid");
+          username.classList.add("is-invalid");
+          usernameError.innerHTML = "Username already taken!";
+          return false;
+        }
+        else {
+          username.classList.remove("is-invalid");
+          username.classList.add("is-valid");
+          usernameError.innerHTML = "";
+          return true;
+        }
+      }
+      function validatePhone() {
+        const phonePattern = /^[0-9]{10}$/;
+        if (!phonePattern.test(phone.value)) {
+          phone.classList.remove("is-valid");
+          phone.classList.add("is-invalid");
+          phoneError.textContent = "Phone number must be 10 digits!";
+          return false;
+        } 
+        else if (existingPhones.includes(phone.value.trim())) {
+          phone.classList.remove("is-valid");
+          phone.classList.add("is-invalid");
+          phoneError.innerHTML = "Phone number already exists!";
+          return false;
+        }
+        else {
+          phone.classList.remove("is-invalid");
+          phone.classList.add("is-valid");
+          phoneError.textContent = "";
+          return true;
+        }
+      }
+      function validateEmail() {
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(email.value)) {
+          email.classList.remove("is-valid");
+          email.classList.add("is-invalid");
+          emailError.textContent = "Please enter a valid email address!";
+          return false;
+        } 
+        else if (existingEmails.includes(email.value.trim())) {
+          email.classList.remove("is-valid");
+          email.classList.add("is-invalid");
+          emailError.innerHTML = "Email already exists!";
+          return false;
+        }
+        else {
+          email.classList.remove("is-invalid");
+          email.classList.add("is-valid");
+          emailError.textContent = "";
+          return true;
+        }
+      }
+      function validateAddress() {
+        if (address.value.trim() === "") {
+          address.classList.remove("is-valid");
+          address.classList.add("is-invalid");
+          addressError.innerHTML = "Address is required!";
+          return false;
+        } 
+        else {
+          address.classList.remove("is-invalid");
+          address.classList.add("is-valid");
+          addressError.innerHTML = "";
+          return true;
+        }
+      }
+      function validateVehicleNumber() {
+        const vehiclePattern = /^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$/;
+        if (!vehiclePattern.test(vehicleNumber.value.trim())) {
+            vehicleNumber.classList.remove("is-valid");
+            vehicleNumber.classList.add("is-invalid");
+            vehicleNumberError.textContent = "Enter a valid vehicle number (e.g., KL01AB1234)";
+            return false;
+        } else {
+            vehicleNumber.classList.remove("is-invalid");
+            vehicleNumber.classList.add("is-valid");
+            vehicleNumberError.textContent = "";
+            return true;
+        }
+      }
+      function validateLicense() {
+        if (license.value.trim() === "") {
+          license.classList.remove("is-valid");
+          license.classList.add("is-invalid");
+          licenseError.innerHTML = "License is required!";
+          return false;
+        } 
+        else {
+          license.classList.remove("is-invalid");
+          license.classList.add("is-valid");
+          licenseError.innerHTML = "";
+          return true;
+        }
+      }
+      name.addEventListener("input", validateName);
+      username.addEventListener("input", validateUsername);
+      phone.addEventListener("input", validatePhone);
+      email.addEventListener("input", validateEmail);
+      address.addEventListener("input", validateAddress);
+      vehicleNumber.addEventListener("input", validateVehicleNumber);
+      license.addEventListener("input", validateLicense);
+      function validateForm() {
+        return validateName() && validateUsername() && validateAddress() && validateEmail() && validatePhone() && validateLicense() && validateVehicleNumber();
+      }
+      addDeliveryAgentForm.addEventListener('submit', function (event) {
+        validateName();
+        validateUsername();
+        validateAddress();
+        validateEmail();
+        validatePhone();
+        validateLicense();
+        validateVehicleNumber();
+        event.preventDefault();
+        if (!validateForm()) {
+          return;
+        }
+        else addDeliveryAgentForm.submit();
+      });
+    });
+</script>
+{% endblock content %}

@@ -1,0 +1,503 @@
+{% extends 'ViewCategoryCustomer.html' %}
+{% block content %}
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+{% load static %}
+<style>
+    .product-hero {
+        background: url('{% static "cartBackground.jpg" %}') center/cover no-repeat;
+        background-color: rgba(0, 0, 0, 0.3);
+        background-blend-mode: darken;
+        background-position: center;
+        aspect-ratio: 20 / 6;
+        width: 100%;
+        overflow: hidden;
+        margin-top: 66px;
+    }
+    #product-division {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+    }
+    #increase:hover {
+        text-decoration: none;
+    }
+    .form-control:focus {
+        border-color: #d63384;
+        box-shadow: 0 0 0 0.25rem rgba(214, 51, 132, 0.25);
+    }
+    @media (max-width: 767.9px) {
+        .product-hero h1{
+            font-size: x-large;
+        }
+        .product-hero p {
+            font-size: small;
+        }
+    }
+    @media (min-width: 768px) {
+        .cart-empty {
+            font-size: large;
+        }
+    }
+</style>
+<div class="product-hero text-white text-center d-flex align-items-center justify-content-center">
+    <div>
+        <h1 class="display-5 fw-bold">Items in Your Cart</h1>
+        <p class="lead">You're almost there! Check your items and proceed to a smooth and secure checkout.</p>
+    </div>    
+</div>
+<div class="container-fluid py-5" id="product-division">
+    <div class="container">
+        {% if cart %}
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered" style="text-align: center;">
+                <thead class="text-light" style="background-color: #d63384;">
+                    <tr>
+                        <th scope="col" style="width: 20%;vertical-align: middle;">Product Name</th>
+                        <th scope="col" style="width: 16%;vertical-align: middle;">Photo</th>
+                        <th scope="col" style="width: 16%;vertical-align: middle;">Price</th>
+                        <th scope="col" style="width: 16%;vertical-align: middle;">Quantity</th>
+                        <th scope="col" style="width: 16%;vertical-align: middle;">Total</th>
+                        <th scope="col" style="width: 16%;vertical-align: middle;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in cart %}
+                    <tr>
+                        <td style="width: 20%;vertical-align: middle;">{{c.product.name}}
+                            {% if c.product.stock == 0 %}
+                                <p class="text-danger stock-value">(Out of stock)</p>
+                            {% else %}
+                                <p class="text-warning stock-value">(Stock: {{c.product.stock}})</p>
+                            {% endif %}
+                        </td>
+                        <td style="width: 15%;vertical-align: middle;min-width: 150px;">
+                            {% if c.product.image %}
+                            <img src="{{ c.product.image.url }}" class="img-thumbnail" style="width: 100px; height: 100px;">
+                            {% endif %}
+                        </td>
+                        <td style="width: 15%;vertical-align: middle;">₹{{c.product.final_amount}}</td>
+                        <td style="width: 15%;vertical-align: middle;min-width: 150px;">
+                            <a href="{% url 'increase_cart_quantity' c.product.id %}" class="text-success mx-2" id="increase">
+                                <i class="fas fa-plus"></i>
+                            </a>
+                            <span class="cart-quantity">{{c.quantity}}</span>
+                            <a href="{% url 'decrease_cart_quantity' c.product.id %}" class="text-danger mx-2">
+                                <i class="fas fa-minus"></i>
+                            </a>
+                        </td>                        
+                        <td style="width: 15%;vertical-align: middle;">₹{{c.total_price}}</td>
+                        <td style="width: 15%;vertical-align: middle;">
+                            <a href="{% url 'delete_cart' c.product.id %}" class="text-danger" title="Delete">
+                                <i class="fas fa-trash" style="font-size: large;"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-3"><b>Total Price : </b>₹{{total}}</p>
+        <a href="#" class="btn btn-pink" id="btn-proceed-to-checkout">Proceed to Checkout</a>
+        {% else %}
+        <center>
+        <p class="cart-empty mb-5">Looks like you haven't added anything to your cart yet. Explore our wide selection and find something today!</p>
+        <p class="cart-empty">Your cart is empty.</p>
+        </center>
+        {% endif %} 
+    </div>
+</div>
+<div class="modal fade" id="checkoutModal" tabindex="-1" role="dialog" aria-labelledby="checkoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <form method="POST" action="{% url 'cart_submission' %}" id="form-cart-submission">
+        {% csrf_token %}
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title font-weight-bold" id="checkoutModalLabel">Payment</h5>
+            <a class="btn border-0 shadow-none" data-dismiss="modal" aria-label="Close">
+                <i class="fa-solid fa-xmark text-danger"></i>
+            </a>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label for="delivery-address" class="form-label">Address <span class="text-danger">*</span></label>
+                <select name="deliveryAddress" id="delivery-address" class="form-control">
+                    <option value="" selected disabled>-- Select Address --</option>
+                    <option value="{{customer.address}}">{{customer.address}}</option>
+                    {% if customer.address2 %}
+                    <option value="{{customer.address2}}">{{customer.address2}}</option>
+                    {% endif %}
+                    {% if customer.address3 %}
+                    <option value="{{customer.address3}}">{{customer.address3}}</option>
+                    {% endif %}
+                </select>
+                <small id="delivery-address-error" class="text-danger"></small>
+            </div>
+            <div class="mb-3">
+                <label for="address" class="form-label">Delivery Address</label>
+                <textarea name="address" id="address" rows="3" class="form-control" readonly></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Estimated Delivery Date</label>
+                <input type="text" id="eta" class="form-control" readonly name="eta">
+                <div id="eta-loader" class="text-pink mt-2" style="display: none;">
+                    <i class="fa fa-spinner fa-spin mr-2"></i>Calculating ETA...
+                </div>
+            </div> 
+            <div class="mb-3">
+                <label class="form-label">Alternative number <span class="text-danger">*</span></label>
+                <input type="tel" name="alternativeNumber" id="alternative-number" class="form-control" placeholder="Enter alternative number">
+                <small id="alternative-number-error" class="text-danger"></small>
+            </div>
+            <div class="mb-3">
+                <label for="coupon-code" class="form-label">Coupon Code (optional)</label>
+                <div class="input-group d-flex align-items-center">
+                    <input type="text" id="coupon-code" class="form-control mr-2" name="couponCode" placeholder="Enter coupon code">
+                    <input type="hidden" id="coupon-id" name="couponId">
+                    <button type="button" class="btn btn-pink btn-sm" id="apply-coupon">Apply Coupon</button>
+                </div>
+                <div id="coupon-message" class="text-danger mt-1"></div>
+            </div>
+            <div class="mb-3">
+                <label for="cart-amount" class="form-label">Amount</label>
+                <input type="number" id="cart-amount" class="form-control" name="cartAmount" readonly value="{{total}}">
+                <input type="hidden" id="amount" name="amount" value="{{total}}">
+            </div>
+            <div class="mb-3">
+                <label for="payment-option" class="form-label">Select Payment Method</label>
+                <select id="payment-option" class="form-control" name="paymentOption">
+                    <option value="Cash on delivery" selected>Cash on delivery</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="UPI">UPI</option>
+                </select>
+            </div>
+            <div id="bank-transfer-details" class="d-none">
+                <div class="mb-3">
+                    <label for="account-number" class="form-label">Bank Account Number</label>
+                    <input type="text" class="form-control" id="account-number" placeholder="Enter your bank account number">
+                </div>
+                <div class="mb-3">
+                    <label for="ifsc-code" class="form-label">IFSC Code</label>
+                    <input type="text" class="form-control" id="ifsc-code" placeholder="Enter IFSC code">
+                </div>
+                <div class="mb-3">
+                    <label for="branch-name" class="form-label">Branch Name</label>
+                    <input type="text" class="form-control" id="branch-name" placeholder="Enter branch name">
+                </div>
+            </div>
+            <div id="upi-details" class="d-none">
+                <div class="mb-3">
+                    <label for="upi-id" class="form-label">UPI ID</label>
+                    <input type="text" class="form-control" id="upi-id" placeholder="Enter your UPI ID">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-pink w-100">Confirm</button>
+          </div>
+        </div>
+      </form>
+    </div>
+</div>  
+<script>
+    document.getElementById("btn-proceed-to-checkout").addEventListener("click", function (e) {
+        e.preventDefault();
+        let showModal = true;
+        const rows = document.querySelectorAll("tbody tr");
+        for (let row of rows) {
+            const quantity = parseInt(row.querySelector(".cart-quantity")?.textContent || 0);
+            const stockText = row.querySelector(".stock-value")?.textContent;
+            const stock = parseInt(stockText?.replace(/\D/g, "") || 0);
+            if (stock === 0 || quantity > stock) {
+                alert("Some items in your cart are out of stock or exceed available quantity.");
+                showModal = false;
+                break;
+            }
+        }
+        if (showModal) {
+            $('#checkoutModal').modal('show');
+        }
+    });
+</script>    
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const paymentOption = document.getElementById('payment-option');
+    const bankTransferDetails = document.getElementById('bank-transfer-details');
+    const upiDetails = document.getElementById('upi-details');
+    function togglePaymentFields() {
+        if (paymentOption.value === 'Bank Transfer') {
+            bankTransferDetails.classList.remove('d-none');
+            upiDetails.classList.add('d-none');
+        } else if (paymentOption.value === 'UPI') {
+            bankTransferDetails.classList.add('d-none');
+            upiDetails.classList.remove('d-none');
+        }
+        else {
+            upiDetails.classList.add('d-none');
+            bankTransferDetails.classList.add('d-none');
+        }
+    }
+    paymentOption.addEventListener('change', togglePaymentFields);
+  });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function validateAddress() {
+            const address = document.getElementById("delivery-address");
+            const addressValue = address.value.trim();
+            const addressError = document.getElementById('delivery-address-error');
+            if (addressValue === "") {
+                address.classList.add("is-invalid");
+                addressError.textContent = "Address is required.";
+                return false;
+            } else {
+                address.classList.remove("is-invalid");
+                addressError.textContent = "";
+                return true;
+            }
+        }
+        function validatePhone() {
+            const mobilePattern = /^[0-9]{10}$/;
+            const alternativeNumber = document.getElementById("alternative-number");
+            const alternativeNumberError = document.getElementById('alternative-number-error');
+            if (!mobilePattern.test(alternativeNumber.value)) {
+                alternativeNumber.classList.add("is-invalid");
+                alternativeNumberError.textContent = "Number must be 10 digits!";
+                return false;
+            } 
+            else {
+                alternativeNumber.classList.remove("is-invalid");
+                alternativeNumberError.textContent = "";
+                return true;
+            }
+        }
+        document.getElementById("delivery-address").addEventListener("input", validateAddress);
+        document.getElementById("alternative-number").addEventListener("input", validatePhone);
+        const formCartSubmission = document.getElementById('form-cart-submission')
+        function validateForm() {
+                return validateAddress() && validatePhone();
+            }
+        formCartSubmission.addEventListener('submit', function (event) {
+            validateAddress();
+            validatePhone();
+            event.preventDefault();
+            if (!validateForm()) {
+                return;
+            }
+            else formCartSubmission.submit();
+        });
+    })
+</script>
+<script>
+    $(document).ready(function(){
+      $("#checkoutModal").on("hidden.bs.modal", function(){
+        location.reload();
+      });
+      $("#billModal").on("hidden.bs.modal", function(){
+        location.reload();
+      });
+    });
+</script>
+<script>
+    document.getElementById('apply-coupon').addEventListener('click', function () {
+        const code = document.getElementById('coupon-code').value.trim();
+        const originalAmount = parseFloat(document.getElementById('amount').value);
+        const messageDiv = document.getElementById('coupon-message');
+        if (!code) {
+            messageDiv.textContent = 'Please enter a coupon code.';
+            return;
+        }
+        fetch("{% url 'validate_coupon_cart' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+            },
+            body: JSON.stringify({
+                code: code,
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'invalid') {
+                messageDiv.textContent = 'Invalid coupon code.';
+            } else if (data.status === 'expired') {
+                messageDiv.textContent = 'This coupon is expired.';
+            } else if (data.status === 'used') {
+                messageDiv.textContent = 'You have already used this coupon.';
+            } else if (data.status === 'valid') {
+                const discountAmount = originalAmount * (data.discount_percent / 100);
+                const finalAmount = originalAmount - discountAmount;
+                document.getElementById('cart-amount').value = finalAmount.toFixed(2);
+                document.getElementById('coupon-id').value = data.coupon_id;
+                messageDiv.classList.remove('text-danger');
+                messageDiv.classList.add('text-success');
+                messageDiv.textContent = 'Coupon applied successfully!';
+            }
+        });
+    });
+</script>    
+{% if order %}
+<script>
+  window.onload = function () {
+    const modal = new bootstrap.Modal(document.getElementById('billModal'));
+    modal.show();
+  };
+</script>
+<div class="modal fade" id="billModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title font-weight-bold">Invoice</h5>
+            <a class="btn border-0 shadow-none" data-dismiss="modal" aria-label="Close">
+                <i class="fa-solid fa-xmark text-danger"></i>
+            </a>                
+        </div>
+        <div class="modal-body">
+            {% if order.type == 'buy_now' %}
+            <style>
+            .buy-now-style {
+                font-family: Arial, sans-serif;
+            }
+            .buy-now-style h2 {
+                color: #d63384;
+            }
+            .buy-now-style .details td {
+                padding: 8px 5px;
+            }
+            @media (max-width: 575.9px) {
+                .cart-style h2 {
+                    font-size: x-large;
+                }
+            }
+            </style>
+            <div class="buy-now-style">
+            <h2 class="mb-3">Thank you for your order, {{order.customer}}!</h2>
+            <p>Your order for <strong>{{ order.items.0.name }}</strong> has been placed successfully.</p>
+            <div class="table-responsive">
+                <table class="details">
+                    <tr><td><strong>Product:</strong></td><td>{{ order.items.0.name }}</td></tr>
+                    <tr><td><strong>Quantity:</strong></td><td>{{ order.items.0.quantity }}</td></tr>
+                    <tr><td><strong>Price:</strong></td><td>₹{{ order.items.0.price }}</td></tr>
+                    <tr><td><strong>GST:</strong></td><td>{{ order.items.0.gst }}</td></tr>
+                    <tr><td><strong>Payment Method:</strong></td><td>{{ order.payment_option }}</td></tr>
+                    <tr><td><strong>Shipping Address:</strong></td><td>{{ order.address }}</td></tr>
+                    {% if order.alternative_number %}
+                    <tr><td><strong>Alt. Number:</strong></td><td>{{ order.alternative_number }}</td></tr>
+                    {% endif %}
+                </table>
+            </div>
+            <p class="mt-3">We’ll notify you once the product is shipped.</p>
+            <p style="margin-top: 20px;">– <strong>HygieCart Team</strong></p>
+            </div>
+            {% elif order.type == 'cart' %}
+            <style>
+            .cart-style {
+                font-family: Arial, sans-serif;
+            }
+            .cart-style h2 {
+                color: #d63384;
+            }
+            .cart-style table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            .cart-style th, .cart-style td {
+                border: 1px solid #ccc;
+                padding: 8px;
+                text-align: left;
+            }
+            .cart-style th {
+                background-color: #f2f2f2;
+            }
+            @media (max-width: 575.9px) {
+                .cart-style h2 {
+                    font-size: x-large;
+                }
+            }
+            </style>
+            <div class="cart-style">
+            <h2 class="mb-3">Thanks for your order, {{order.customer}}!</h2>
+            <p>Your cart items have been successfully ordered. Below are the details:</p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th style="width: 25%;">Product</th>
+                        <th style="width: 25%;">Quantity</th>
+                        <th style="width: 25%;">Price (₹)</th>
+                        <th style="width: 25%;">GST</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td style="width: 25%;">{{ item.name }}</td>
+                        <td style="width: 25%;">{{ item.quantity }}</td>
+                        <td style="width: 25%;">{{ item.price }}</td>
+                        <td style="width: 25%;">{{ item.gst }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3">
+                <p><strong>Total Amount:</strong> {{ order.total_amount }}</p>
+                <p><strong>Payment Option:</strong> {{ order.payment_option }}</p>
+                <p><strong>Shipping Address:</strong> {{ order.address }}</p>
+                {% if order.alternative_number %}
+                <p><strong>Alternative Contact:</strong> {{ order.alternative_number }}</p>
+                {% endif %}
+            </div>
+            <p>We’ll send you another email once your order is shipped.</p>
+            <p class="mt-3">– HygieCart Team</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const addressSelect = document.getElementById('delivery-address');
+        const addressTextarea = document.getElementById('address');
+        addressSelect.addEventListener('change', function () {
+            const selectedValue = this.value;
+            addressTextarea.value = selectedValue;
+        });
+    });
+</script>
+<script>
+    document.getElementById("delivery-address").addEventListener("change", function () {
+        const selectedAddress = this.value;
+        const etaLoader = document.getElementById("eta-loader");
+        const etaInput = document.getElementById("eta");
+        if (selectedAddress) {
+            etaLoader.style.display = "block";
+            etaInput.value = "";
+            fetch("{% url 'get_estimated_delivery' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: new URLSearchParams({
+                    'address': selectedAddress
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                etaLoader.style.display = "none";
+                if (data.eta) {
+                    etaInput.value = data.eta;
+                } else {
+                    etaInput.value = "ETA unavailable";
+                }
+            })
+            .catch(err => {
+                etaLoader.style.display = "none";
+                etaInput.value = "ETA unavailable";
+                console.error(err);
+            });
+        }
+    });
+</script> 
+{% endblock content %}

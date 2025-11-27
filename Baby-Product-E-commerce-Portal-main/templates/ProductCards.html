@@ -1,0 +1,23 @@
+{% for p in products %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.name }}" style="height: 300px;">
+            <button class="favorite-btn btn btn-link p-0 m-0 shadow-none border-0" data-product-id="{{ p.id }}" style="position: absolute; top: 10px; right: 10px; outline: none;">
+                {% if p.id in favorite_ids %}
+                    <i class="fas fa-heart text-danger" id="heart-icon-{{ p.id }}"></i>
+                {% else %}
+                    <i class="far fa-heart text-secondary" id="heart-icon-{{ p.id }}"></i>
+                {% endif %}
+            </button>
+            <div class="card-body">
+                <h5 class="card-title font-weight-bold">{{ p.name }}</h5>
+                <p class="card-text">Rs.{{ p.final_amount }}</p>
+                <a href="{% url 'view_product_details_customer' p.id %}" class="btn btn-pink w-100">View Details</a>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="col-12 text-center">
+        <p>No products found.</p>
+    </div>
+{% endfor %}

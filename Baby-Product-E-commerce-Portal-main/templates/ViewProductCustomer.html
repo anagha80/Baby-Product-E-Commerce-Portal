@@ -1,0 +1,104 @@
+{% extends 'ViewCategoryCustomer.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .product-hero {
+        background: url('{% static "productBackground.jpg" %}') center/cover no-repeat;
+        background-color: rgba(0, 0, 0, 0.3);
+        background-blend-mode: darken;
+        background-position: center;
+        aspect-ratio: 20 / 6;
+        width: 100%;
+        overflow: hidden;
+        margin-top: 66px;
+    }
+    #all-products {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.3); }
+        100% { transform: scale(1); }
+    }
+    .heart-pulse {
+        animation: pulse 0.3s ease-in-out;
+    }
+    @media (max-width: 767.9px) {
+        .product-hero h1, #all-products h2 {
+            font-size: x-large;
+        }
+        .product-hero p {
+            font-size: small;
+        }
+    }
+</style>
+<div class="product-hero text-white text-center d-flex align-items-center justify-content-center">
+    <div>
+        <h1 class="display-5 fw-bold">Discover Top Picks</h1>
+        <p class="lead">Browse our curated selection of high-quality products – trusted, affordable, and delivered to your doorstep.</p>
+    </div>
+</div>
+<div class="container-fluid py-5" id="all-products">
+    <div class="container">
+        <h2 class="text-center mb-5 font-weight-bold">All Products</h2>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" style="display: flex;justify-content: center;">
+            {% for p in product %}
+            <div class="col mb-3">
+                <div class="card h-100 shadow-sm position-relative">
+                    <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.name }}" style="height: 300px;">
+                    <button class="favorite-btn btn btn-link p-0 m-0 shadow-none border-0" data-product-id="{{ p.id }}" style="position: absolute; top: 10px; right: 10px; outline: none;">
+                        {% if p.id in favorite_ids %}
+                            <i class="fas fa-heart text-danger" id="heart-icon-{{ p.id }}"></i>
+                        {% else %}
+                            <i class="far fa-heart text-secondary" id="heart-icon-{{ p.id }}"></i>
+                        {% endif %}
+                    </button>
+                    <div class="card-body">
+                        <h5 class="card-title font-weight-bold">{{ p.name }}</h5>
+                        <p class="card-text">Rs.{{ p.final_amount }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center">
+                        <a href="{% url 'view_product_details_customer' p.id %}" class="btn btn-pink w-100">
+                            <i class="fas fa-box-open me-1"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>        
+            {% empty %}
+            <p class="text-center text-muted">No products available.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.favorite-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                const productId = this.getAttribute('data-product-id');
+                const icon = document.getElementById(`heart-icon-${productId}`);
+                fetch("{% url 'toggle_favorite_ajax' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `product_id=${productId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'added') {
+                        icon.classList.remove('far', 'text-secondary');
+                        icon.classList.add('fas', 'text-danger', 'heart-pulse');
+                        setTimeout(() => icon.classList.remove('heart-pulse'), 300);
+                    } else if (data.status === 'removed') {
+                        icon.classList.remove('fas', 'text-danger');
+                        icon.classList.add('far', 'text-secondary');
+                    }
+                });
+            });
+        });
+    });
+</script>    
+{% endblock content %}

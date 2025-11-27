@@ -1,0 +1,212 @@
+{% extends 'ViewCategoryCustomer.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .product-hero {
+        background: url('{% static "productBackground.jpg" %}') center/cover no-repeat;
+        background-color: rgba(0, 0, 0, 0.3);
+        background-blend-mode: darken;
+        background-position: center;
+        aspect-ratio: 20 / 6;
+        width: 100%;
+        overflow: hidden;
+        margin-top: 66px;
+    }
+    #product-division {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+    }
+    .text-pink {
+        color: #d63384;
+    }
+    .btn-pink {
+        background-color: #d63384;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-pink:hover {
+        background-color: #b4246a;
+        color: #fff;
+    }
+    .btn-pink:focus,
+    .btn-pink:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(255, 143, 177, 0.5); 
+    }
+    .form-control:focus {
+        border-color: #d63384;
+        box-shadow: 0 0 0 0.25rem rgba(214, 51, 132, 0.25);
+    }
+    .btn-outline-pink {
+        background-color: transparent;
+        color: #d63384;
+        border: 1px solid #d63384;
+        transition: 0.3s ease;
+    }
+    .btn-outline-pink:hover {
+        background-color: #d63384;
+        color: #fff;
+    }
+    .btn-outline-pink:focus,
+    .btn-outline-pink:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(255, 143, 177, 0.5);
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.3); }
+        100% { transform: scale(1); }
+    }
+    .heart-pulse {
+        animation: pulse 0.3s ease-in-out;
+    }
+    @media (max-width: 767.9px) {
+        .product-hero h1{
+            font-size: x-large;
+        }
+        .product-hero p {
+            font-size: small;
+        }
+    }
+    @media (max-width: 1199.9px) and (min-width: 992px) {
+        #search-col {
+            margin-bottom: 25px;
+        }
+    }
+    @media (max-width: 991.9px) and (min-width: 768px) {
+        #search-col {
+            margin-bottom: 25px;
+        }
+        .size-brand {
+            margin-bottom: 10px;
+        }
+    }
+    @media (max-width: 767.9px) and (min-width: 576px) {
+        #search-col {
+            margin-bottom: 25px;
+        }
+        .size-brand {
+            margin-bottom: 10px;
+        }
+    }
+    @media (max-width: 575.9px) {
+        #search-col {
+            margin-bottom: 25px;
+        }
+        .filter {
+            margin-bottom: 10px;
+        }
+    }
+</style>
+<div class="product-hero text-white text-center d-flex align-items-center justify-content-center">
+    <div>
+        <h1 class="display-5 fw-bold">Discover Top Picks</h1>
+        <p class="lead">Browse our curated selection of high-quality products – trusted, affordable, and delivered to your doorstep.</p>
+    </div>
+</div>
+<div class="container-fluid py-5" id="product-division"> 
+    <div class="container-fluid mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-6 col-xl-3 d-flex gap-2" id="search-col">
+                <input type="text" id="searchQuery" placeholder="Search product..." class="form-control">
+                <button class="btn btn-outline-pink ml-2" id="searchButton">Search</button>
+            </div>
+            <div class="col-xl-9">
+                <div class="row g-2">
+                    <div class="col-sm-6 col-md-6 col-lg-3 size-brand filter">
+                        <select id="sizeFilter" class="form-control">
+                            <option value="" selected disabled>-- Select Size --</option>
+                            <option value="">All Sizes</option>
+                            <option value="XS">XS</option>
+                            <option value="S">S</option>
+                            <option value="M">M</option>
+                            <option value="L">L</option>
+                            <option value="XL">XL</option>
+                            <option value="XXL">XXL</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-6 col-lg-3 size-brand filter">
+                        <input type="text" id="brandFilter" placeholder="Brand" class="form-control">
+                    </div>
+                    <div class="col-sm-4 -col-md-4 col-lg-2 filter">
+                        <input type="number" id="minPrice" placeholder="Min Price" class="form-control" min="0">
+                    </div>
+                    <div class="col-sm-4 col-md-4 col-lg-2 filter">
+                        <input type="number" id="maxPrice" placeholder="Max Price" class="form-control" min="0">
+                    </div>
+                    <div class="col-sm-4 col-md-4 col-lg-2">
+                        <button class="btn btn-pink w-100" id="applyFilters">Apply</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row justify-content-center" id="productContainer">
+            {% include 'ProductCards.html' %}
+        </div>
+    </div>
+</div>
+<script>
+    function attachFavoriteListeners() {
+        document.querySelectorAll('.favorite-btn').forEach(function (btn) {
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            newBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                const productId = this.getAttribute('data-product-id');
+                const icon = document.getElementById(`heart-icon-${productId}`);
+                fetch("{% url 'toggle_favorite_ajax' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `product_id=${productId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'added') {
+                        icon.classList.remove('far', 'text-secondary');
+                        icon.classList.add('fas', 'text-danger', 'heart-pulse');
+                        setTimeout(() => icon.classList.remove('heart-pulse'), 300);
+                    } else if (data.status === 'removed') {
+                        icon.classList.remove('fas', 'text-danger');
+                        icon.classList.add('far', 'text-secondary');
+                    }
+                });
+            });
+        });
+    }
+</script>
+<script>
+    function fetchFilteredProducts() {
+        const size = document.getElementById('sizeFilter').value;
+        const brand = document.getElementById('brandFilter').value;
+        const minPrice = document.getElementById('minPrice').value;
+        const maxPrice = document.getElementById('maxPrice').value;
+        const search = document.getElementById('searchQuery').value;
+        fetch("{% url 'filter_products_ajax' %}?size=" + size +
+            "&brand=" + brand +
+            "&min_price=" + minPrice +
+            "&max_price=" + maxPrice +
+            "&search=" + search)
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('productContainer').innerHTML = data;
+                attachFavoriteListeners();
+            });
+    }
+    document.getElementById('applyFilters').addEventListener('click', function () {
+        fetchFilteredProducts();
+    });
+    document.getElementById('searchButton').addEventListener('click', function () {
+        fetchFilteredProducts();
+    });
+    // document.getElementById('searchQuery').addEventListener('keyup', function () {
+    //     fetchFilteredProducts();
+    // });
+    attachFavoriteListeners();
+</script>
+{% endblock content %}

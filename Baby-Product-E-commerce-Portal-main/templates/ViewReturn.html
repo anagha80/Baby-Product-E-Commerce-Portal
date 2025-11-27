@@ -1,0 +1,147 @@
+{% extends 'DashboardAdmin.html' %}
+{% block content %}
+{% load static %}
+<style>
+    #return-division {
+      background-image: url('{% static "whiteBackground3.png" %}');
+      background-size: cover;
+    }
+    @media (min-width: 576px) and (max-width: 767.9px) {
+      .alert {
+        width: 75%;
+      }
+    }
+    @media (min-width: 768px) {
+      .alert {
+        width: 50%;
+      }
+    }
+</style>
+<div class="main-container">
+    <div class="container-fluid py-5" style="min-height: 100vh;display: flex;justify-content: center;" id="return-division">
+        <div class="w-100 justify-content-center mt-5">
+            <div>
+                {% if messages %}
+                {% for message in messages %}
+                  <div style="display: flex;justify-content: center;">
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{message}}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                  </div>
+                {% endfor %}
+                {% endif %}
+                <center><h4 class="font-weight-bold mb-4">Return Policy</h4></center>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered" style="text-align: center;">
+                        <thead class="text-light" style="background-color: purple;">
+                          <tr>
+                            <th scope="col" style="width: 20%;vertical-align: middle;">Product Name</th>
+                            <th scope="col" style="width: 20%;vertical-align: middle;">Reason</th>
+                            <th scope="col" style="width: 20%;vertical-align: middle;">Requested On</th>
+                            <th scope="col" style="width: 20%;vertical-align: middle;">Status</th>
+                            <th scope="col" style="width: 20%;vertical-align: middle;">Details</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                        {% if return_request %}
+                        {% for r in return_request %}
+                          <tr>
+                            <td style="width: 20%;vertical-align: middle;">{{r.purchase.product.name}}</td>
+                            <td style="width: 20%;vertical-align: middle;">
+                                {{r.reason}}
+                            </td>
+                            <td style="width: 20%;vertical-align: middle;">{{ r.requested_on|date:"d/m/Y" }}
+                            </td>
+                            {% if r.status == 'Pending' %}
+                            <td style="width: 20%;vertical-align: middle;"><span class="badge badge-pill badge-warning">Pending</span></td>
+                            {% else %}
+                            <td style="width: 20%;vertical-align: middle;"><span class="badge badge-pill badge-success">Confirmed</span></td>
+                            {% endif %}
+                            <td style="width: 20%;vertical-align: middle;">
+                               <button class="btn btn-sm btn-info" data-toggle="modal" data-target="#modal-return"  data-return-request-id="{{r.id}}">View</button>
+                            </td>
+                          </tr>
+                        {% endfor %}
+                        {% else %}
+                          <tr>
+                            <td colspan="5" style="text-align: center;">No data found.</td>
+                          </tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-return" tabindex="-1" role="dialog" aria-labelledby="modalReturnLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <form method="POST" id="form-return">
+        {% csrf_token %}
+        <input type="hidden" name="returnRequestId" id="return-request-id">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title font-weight-bold" id="modalReturnLabel">Details</h5>
+            <a class="btn border-0 shadow-none" data-dismiss="modal" aria-label="Close">
+                <i class="fa-solid fa-xmark text-danger"></i>
+            </a> 
+          </div>
+          <div class="modal-body">   
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-success" id="confirm-btn">Confirm</button>
+          </div>
+        </div>
+      </form>
+    </div>
+</div>
+<script>
+    $(document).ready(function(){
+      $("#modal-return").on("hidden.bs.modal", function(){
+        location.reload();
+      });
+    });
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const returnButtons = document.querySelectorAll('[data-toggle="modal"][data-target="#modal-return"]');
+    const returnRequestIdInput = document.getElementById('return-request-id');
+    const modalBody = document.querySelector('#modal-return .modal-body');
+    const confirmButton = document.getElementById('confirm-btn');
+    returnButtons.forEach(button => {
+      button.addEventListener('click', function () {
+        const returnRequestId = this.getAttribute('data-return-request-id');
+        returnRequestIdInput.value = returnRequestId;
+        fetch(`/return-request-detail/${returnRequestId}/`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.error) {
+              modalBody.innerHTML = `<p class="text-danger">${data.error}</p>`;
+              return;
+            }
+            let imageTags = '';
+            data.images.forEach(url => {
+              imageTags += `<img src="${url}" class="img-thumbnail m-1" style="width:100px;height:100px;">`;
+            });
+            modalBody.innerHTML = `
+              <p><strong>Product:</strong> ${data.product_name}</p>
+              <p><strong>Reason:</strong> ${data.reason}</p>
+              <p><strong>Detailed Explanation:</strong> ${data.notes}</p>
+              <p><strong>Quantity:</strong> ${data.quantity}</p>
+               <p><strong>Requested On:</strong> ${new Date(data.requested_on).toLocaleDateString('en-GB')}</p>
+              <div><strong>Images:</strong><br>${imageTags}</div>
+            `;
+            if (data.status === 'Pending') {
+              confirmButton.style.display = 'inline-block';
+            } else {
+              confirmButton.style.display = 'none';
+            }
+          });
+      });
+    });
+  });
+</script>
+{% endblock content %}

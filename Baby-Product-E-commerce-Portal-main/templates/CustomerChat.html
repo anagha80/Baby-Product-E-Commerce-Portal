@@ -1,0 +1,85 @@
+{% extends 'ViewCategoryCustomer.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .chat-hero {
+        background: url('https://cdn.pixabay.com/photo/2017/07/25/09/39/call-center-2537390_1280.jpg') center/cover no-repeat;
+        background-color: rgba(0, 0, 0, 0.5);
+        background-blend-mode: darken;
+        background-position: center;
+        aspect-ratio: 20 / 6;
+        width: 100%;
+        overflow: hidden;
+        margin-top: 66px;
+    }
+    #all-chats {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+    }
+    .btn-pink {
+        background-color: #d63384;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-pink:hover {
+        background-color: #b4246a;
+        color: #fff;
+    }
+    .btn-pink:focus,
+    .btn-pink:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(255, 143, 177, 0.5); 
+    }
+    .form-control:focus {
+        border-color: #d63384;
+        box-shadow: 0 0 0 0.25rem rgba(214, 51, 132, 0.25);
+    }
+    @media (max-width: 767.9px) {
+        .chat-hero h1, #all-chats h2 {
+            font-size: x-large;
+        }
+        .chat-hero p {
+            font-size: small;
+        }
+    }
+    @media (max-width: 374.9px) {
+        .chat-hero h1 {
+            padding-top: 20px;
+        }
+    }
+</style>
+<div class="chat-hero text-white text-center d-flex align-items-center justify-content-center">
+    <div>
+        <h1 class="display-5 fw-bold">Need Help?</h1>
+        <p class="lead">Chat directly with our support team to resolve your product-related queries, get usage guidance, or report issues.</p>
+    </div>         
+</div>
+<div class="container-fluid py-5" id="all-chats">
+    <div class="container my-4 d-flex justify-content-center">
+        <div class="card shadow rounded-4 p-0 w-100" style="max-width: 600px;">
+          <div class="card-header text-white rounded-top-4" style="background-color: #d63384;">
+            <h5 class="mb-0">Customer Support Chat</h5>
+          </div>
+          <div id="chat-box" class="card-body px-3 py-2" style="height: 400px; overflow-y: auto; display: flex; flex-direction: column-reverse;">
+            {% for msg in messages reversed %}
+              <div class="mb-3 d-flex flex-column {% if msg.sender == request.user %}align-items-end{% else %}align-items-start{% endif %}">
+                <div class="p-2 px-3 rounded-pill text-white 
+                  {% if msg.sender == request.user %}bg-success{% else %}bg-secondary{% endif %}">
+                  {{ msg.message }}
+                </div>
+                <div class="text-muted small mt-1">
+                  {{ msg.timestamp|date:"d/m/Y H:i" }}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <form method="post" class="d-flex border-top p-3">
+            {% csrf_token %}
+            <input type="text" name="message" class="form-control me-2" placeholder="Type your message..." required>
+            <button class="btn btn-pink ml-1">Send</button>
+          </form>
+        </div>
+    </div>      
+</div>
+{% endblock content %}

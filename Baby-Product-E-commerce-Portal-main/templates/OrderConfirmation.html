@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background-color: #f9f9f9;
+      width: 100%;
+      max-width: 600px;
+      margin: auto;
+    }
+    h2 {
+      color: #d63384;
+    }
+    .details {
+      margin-top: 20px;
+    }
+    .details td {
+      padding: 8px 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Thank you for your order, {{ customer.name }}!</h2>
+    <p>Your order for <strong>{{ product.name }}</strong> has been placed successfully.</p>
+    <table class="details">
+      <tr><td><strong>Product:</strong></td><td>{{ product.name }}</td></tr>
+      <tr><td><strong>Quantity:</strong></td><td>{{ quantity }}</td></tr>
+      <tr><td><strong>Price:</strong></td><td>₹{{ amount }}</td></tr>
+      <tr><td><strong>GST:</strong></td><td>{{ gst }}</td></tr>
+      <tr><td><strong>Payment Method:</strong></td><td>{{ payment_option }}</td></tr>
+      <tr><td><strong>Shipping Address:</strong></td><td>{{ address }}</td></tr>
+      {% if alternative_number %}
+      <tr><td><strong>Alt. Number:</strong></td><td>{{ alternative_number }}</td></tr>
+      {% endif %}
+    </table>
+    <p>We'll notify you once the product is shipped.</p>
+    <p style="margin-top: 20px;">Best regards,<br><strong>HygieCart Team</strong></p>
+  </div>
+</body>
+</html>

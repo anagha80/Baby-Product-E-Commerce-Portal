@@ -1,0 +1,131 @@
+{% extends 'ViewCategoryCustomer.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .product-hero {
+        background: url('{% static "favoritesBackground.jpg" %}') center/cover no-repeat;
+        background-color: rgba(0, 0, 0, 0.1);
+        background-blend-mode: darken;
+        background-position: center;
+        aspect-ratio: 20 / 6;
+        width: 100%;
+        overflow: hidden;
+        margin-top: 66px;
+    }
+    #all-products {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+    }
+    .btn-pink {
+        background-color: #d63384;
+        color: #fff;
+        transition: 0.3s ease;
+        border: none;
+    }
+    .btn-pink:hover {
+        background-color: #b4246a;
+        color: #fff;
+    }
+    .btn-pink:focus,
+    .btn-pink:active {
+        outline: none !important;
+        box-shadow: 0 0 0 0.2rem rgba(255, 143, 177, 0.5); 
+    }
+    .fade-out {
+        animation: fadeOut 0.5s ease forwards;
+    }
+    @keyframes fadeOut {
+        0% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        100% {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+    }
+    @media (max-width: 767.9px) {
+        .product-hero h1, #all-products h2 {
+            font-size: x-large;
+        }
+        .product-hero p {
+            font-size: small;
+        }
+    }
+    @media (max-width: 374.9px) {
+        .product-hero h1 {
+            padding-top: 20px;
+        }
+    }
+</style>
+<div class="product-hero text-white text-center d-flex align-items-center justify-content-center">
+    <div>
+        <h1 class="display-5 fw-bold">Your Favorite Picks</h1>
+        <p class="lead">Easily access your most loved products – handpicked by you, saved for quick reordering and seamless shopping.</p>
+    </div>    
+</div>
+<div class="container-fluid py-5" id="all-products">
+    <h2 class="text-center mb-5 font-weight-bold">Wishlist</h2>
+    <div class="row" style="display: flex;justify-content: center;" id="favorites-container">
+        {% for p in products %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.name }}" style="height: 300px;">
+                <div class="card-body">
+                    <h5 class="card-title font-weight-bold">{{ p.name }}</h5>
+                    <button class="remove-favorite-btn btn btn-link p-0 m-0 shadow-none border-0" data-product-id="{{ p.id }}">
+                        <i class="fas fa-heart text-danger"></i>
+                    </button>
+                    <p class="card-text">Rs.{{ p.final_amount }}</p>
+                    <a href="{% url 'view_product_details_customer' p.id %}" class="btn btn-pink w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <p id="no-favorites-msg" class="text-center text-muted" style="display: none;">
+        No favorites added yet.
+    </p>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const removeBtns = document.querySelectorAll('.remove-favorite-btn');
+        const favoritesContainer = document.getElementById('favorites-container');
+        const noFavoritesMsg = document.getElementById('no-favorites-msg');
+
+        // 👇 Check if there are no favorites on initial page load
+        if (favoritesContainer.children.length === 0) {
+            noFavoritesMsg.style.display = 'block';
+        }
+
+        removeBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const productId = this.getAttribute('data-product-id');
+                const card = this.closest('.col-md-4');
+
+                fetch(`/toggle-favorite/${productId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'removed') {
+                        card.classList.add('fade-out');
+                        card.addEventListener('animationend', () => {
+                            card.remove();
+
+                            const remainingCards = document.querySelectorAll('#favorites-container .col-md-4');
+                            if (remainingCards.length === 0) {
+                                noFavoritesMsg.style.display = 'block';
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock content %}

@@ -1,0 +1,268 @@
+{% extends 'ViewCategoryCustomer.html' %}
+{% block content %}
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+{% load static %}
+<style>
+    .address-hero {
+        background: url('{% static "delivery_address_background.jpg" %}') center/cover no-repeat;
+        background-color: rgba(0, 0, 0, 0.3);
+        background-blend-mode: darken;
+        background-position: center;
+        aspect-ratio: 20 / 6;
+        width: 100%;
+        overflow: hidden;
+        margin-top: 66px;
+    }
+    #address-division {
+        background-image: url('{% static "whiteBackground3.png" %}');
+        background-size: cover;
+    }
+    .form-control:focus {
+        border-color: #d63384;
+        box-shadow: 0 0 0 0.25rem rgba(214, 51, 132, 0.25);
+    }
+    @media (max-width: 767.9px) {
+        .address-hero h1{
+            font-size: x-large;
+        }
+        .address-hero p {
+            font-size: small;
+        }
+    }
+</style>
+<div class="address-hero text-white text-center d-flex align-items-center justify-content-center">
+    <div>
+        <h1 class="display-5 fw-bold">Manage Delivery Addresses</h1>
+        <p class="lead">Keep your delivery details up to date for a faster and hassle-free shopping experience.</p>
+    </div>              
+</div>
+<div class="container-fluid py-5" id="address-division">
+    <div class="container">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered" style="text-align: center;">
+                <thead class="text-light" style="background-color: #d63384;">
+                    <tr>
+                        <th scope="col" style="width: 33%;vertical-align: middle;">Address 1</th>
+                        <th scope="col" style="width: 33%;vertical-align: middle;">Address 2</th>
+                        <th scope="col" style="width: 33%;vertical-align: middle;">Address 3</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        {% if customer.address %}
+                        <td style="width: 34%;vertical-align: middle;">{{customer.address}}
+                            <button class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#addressModal1">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </td>
+                        {% else %}
+                        <td style="width: 34%;vertical-align: middle;">
+                            <button class="btn btn-sm btn-success" data-toggle="modal" data-target="#addressModal1">Add</button>
+                        </td>
+                        {% endif %}     
+                        {% if customer.address2 %}
+                        <td style="width: 33%;vertical-align: middle;">{{customer.address2}}
+                            <button class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#addressModal2">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </td>
+                        {% else %}
+                        <td style="width: 33%;vertical-align: middle;">
+                            <button class="btn btn-sm btn-success" data-toggle="modal" data-target="#addressModal2">Add</button>
+                        </td>
+                        {% endif %}  
+                        {% if customer.address3 %}
+                        <td style="width: 33%;vertical-align: middle;">{{customer.address3}}
+                            <button class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#addressModal3">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </td>
+                        {% else %}
+                        <td style="width: 33%;vertical-align: middle;">
+                            <button class="btn btn-sm btn-success" data-toggle="modal" data-target="#addressModal3">Add</button>
+                        </td>
+                        {% endif %}                      
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addressModal1" tabindex="-1" role="dialog" aria-labelledby="addressModal1Label" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <form method="POST" action="{% url 'update_delivery_address' %}" id="form-update-address">
+        {% csrf_token %}
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title font-weight-bold" id="addressModal1Label">Update Address 1</h5>
+            <a class="btn border-0 shadow-none" data-dismiss="modal" aria-label="Close">
+                <i class="fa-solid fa-xmark text-danger"></i>
+            </a> 
+          </div>
+          <div class="modal-body">
+            {% if customer.address %}
+            <textarea name="address" class="form-control" rows="4" id="address">{{ customer.address }}</textarea>
+            <small id="address-error" class="text-danger"></small>
+            {% else %}
+            <textarea name="address" class="form-control" rows="4" id="address"></textarea>
+            <small id="address-error" class="text-danger"></small>
+            {% endif %}
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-pink">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+</div>
+<div class="modal fade" id="addressModal2" tabindex="-1" role="dialog" aria-labelledby="addressModal1Label2" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <form method="POST" action="{% url 'update_delivery_address2' %}" id="form-update-address2">
+        {% csrf_token %}
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title font-weight-bold" id="addressModal1Label2">Update Address 2</h5>
+            <a class="btn border-0 shadow-none" data-dismiss="modal" aria-label="Close">
+                <i class="fa-solid fa-xmark text-danger"></i>
+            </a> 
+          </div>
+          <div class="modal-body">
+            {% if customer.address2 %}
+            <textarea name="address2" class="form-control" rows="4" id="address2">{{ customer.address2 }}</textarea>
+            <small id="address-error2" class="text-danger"></small>
+            {% else %}
+            <textarea name="address2" class="form-control" rows="4" id="address2"></textarea>
+            <small id="address-error2" class="text-danger"></small>
+            {% endif %}
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-pink">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+</div>
+<div class="modal fade" id="addressModal3" tabindex="-1" role="dialog" aria-labelledby="addressModal1Label3" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <form method="POST" action="{% url 'update_delivery_address3' %}" id="form-update-address3">
+        {% csrf_token %}
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title font-weight-bold" id="addressModal1Label3">Update Address 3</h5>
+            <a class="btn border-0 shadow-none" data-dismiss="modal" aria-label="Close">
+                <i class="fa-solid fa-xmark text-danger"></i>
+            </a> 
+          </div>
+          <div class="modal-body">
+            {% if customer.address3 %}
+            <textarea name="address3" class="form-control" rows="4" id="address3">{{ customer.address3 }}</textarea>
+            <small id="address-error3" class="text-danger"></small>
+            {% else %}
+            <textarea name="address3" class="form-control" rows="4" id="address3"></textarea>
+            <small id="address-error3" class="text-danger"></small>
+            {% endif %}
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-pink">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+</div>
+<script>
+    $(document).ready(function(){
+      $("#addressModal1").on("hidden.bs.modal", function(){
+        location.reload();
+      });
+      $("#addressModal2").on("hidden.bs.modal", function(){
+        location.reload();
+      });
+      $("#addressModal3").on("hidden.bs.modal", function(){
+        location.reload();
+      });
+    });
+  </script>  
+  <script>
+    const formUpdateAddress = document.getElementById('form-update-address')
+    const formUpdateAddress2 = document.getElementById('form-update-address2')
+    const formUpdateAddress3 = document.getElementById('form-update-address3')
+    const address = document.getElementById('address')
+    const addressError = document.getElementById('address-error')
+    const address2 = document.getElementById('address2')
+    const addressError2 = document.getElementById('address-error2')
+    const address3 = document.getElementById('address3')
+    const addressError3 = document.getElementById('address-error3')
+    function validateAddress() {
+        if (address.value.trim() === "") {
+            address.classList.add("is-invalid");
+            addressError.innerHTML = "Address is required!";
+            return false;
+        } 
+        else {
+            address.classList.remove("is-invalid");
+            addressError.innerHTML = "";
+            return true;
+        }
+    }
+    function validateAddress2() {
+        if (address2.value.trim() === "") {
+            address2.classList.add("is-invalid");
+            addressError2.innerHTML = "Address is required!";
+            return false;
+        } 
+        else {
+            address2.classList.remove("is-invalid");
+            addressError2.innerHTML = "";
+            return true;
+        }
+    }
+    function validateAddress3() {
+        if (address3.value.trim() === "") {
+            address3.classList.add("is-invalid");
+            addressError3.innerHTML = "Address is required!";
+            return false;
+        } 
+        else {
+            address3.classList.remove("is-invalid");
+            addressError3.innerHTML = "";
+            return true;
+        }
+    }
+    address.addEventListener("input", validateAddress);
+    address2.addEventListener("input", validateAddress2);
+    address3.addEventListener("input", validateAddress3);
+    function validateForm() {
+        return validateAddress();
+    }
+    function validateForm2() {
+        return validateAddress2();
+    }
+    function validateForm3() {
+        return validateAddress3();
+    }
+    formUpdateAddress.addEventListener('submit', function (event) {
+        validateAddress();
+        event.preventDefault();
+        if (!validateForm()) {
+            return;
+        }
+        else formUpdateAddress.submit();
+    });
+    formUpdateAddress2.addEventListener('submit', function (event) {
+        validateAddress2();
+        event.preventDefault();
+        if (!validateForm2()) {
+            return;
+        }
+        else formUpdateAddress2.submit();
+    });
+    formUpdateAddress3.addEventListener('submit', function (event) {
+        validateAddress3();
+        event.preventDefault();
+        if (!validateForm3()) {
+            return;
+        }
+        else formUpdateAddress3.submit();
+    });
+  </script>
+{% endblock content %}

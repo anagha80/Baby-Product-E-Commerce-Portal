@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <title>HygieCart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            overscroll-behavior: none;
+            opacity: 0.5;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        #spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        body.loaded #spinner {
+            display: none;
+        }
+        .spinner-border {
+            color: #d6336c;
+        }
+        .logo {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .navbar-toggler {
+            border-color: white !important;
+        }
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba(255, 255, 255, 1)' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E") !important;
+        }
+        .footer {
+            background-color: #d6336c;
+            position: relative;
+            padding: 44px;
+        }
+        .footer-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        .footer-text {
+            font-size: 1rem;
+            color: white;
+        }
+        .footer-icon {
+            font-size: 1.4rem;
+            color: white;
+            transition: color 0.3s ease;
+        }
+        .footer-icon:hover {
+            color: white;
+        }
+        #footerLogo {
+            width: 80px;  
+            height: 80px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 3px solid white; 
+        }
+        #navbar {
+            background-color: #d6336c;
+        }
+        .category-hero {
+            background: url('{% static "categoryBackground.jpg" %}') center/cover no-repeat;
+            background-color: rgba(0, 0, 0, 0.3);
+            background-blend-mode: darken;
+            background-position: center;
+            aspect-ratio: 20 / 6;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 66px;
+        }
+        .text-pink {
+            color: #d63384;
+        }
+        .btn-pink {
+            background-color: #d63384;
+            color: #fff;
+            transition: 0.3s ease;
+            border: none;
+        }
+        .btn-pink:hover {
+            background-color: #b4246a;
+            color: #fff;
+        }
+        .btn-pink:focus,
+        .btn-pink:active {
+            outline: none !important;
+            box-shadow: 0 0 0 0.2rem rgba(255, 143, 177, 0.5); 
+        }
+        #all-categories {
+            background-image: url('{% static "whiteBackground3.png" %}');
+            background-size: cover;
+        }
+        .dropdown-item:active {
+            background-color: #d6336c;
+        }
+        @media (max-width: 767.9px) {
+            .footer {
+                padding-left: 10px; 
+            }
+        }
+        @media (min-width: 768px) {
+            .third {
+                display: flex;
+                justify-content: end;
+            }
+            .footer-img {
+                text-align: center;
+            }
+        }
+        @media (min-width: 992px) {
+            .second {
+                display: flex;
+                justify-content: center;
+                padding-left: 60px;
+            }
+        }
+        @media (min-width: 768px) and (max-width:991.9px){
+            .second {
+                display: flex;
+                justify-content: center;
+                padding-left: 44px;
+            }
+        }
+        @media (max-width: 767.9px) {
+            .category-hero h1, #all-categories h2 {
+                font-size: x-large;
+            }
+            .category-hero p {
+                font-size: small;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Spinner overlay -->
+    <div id="spinner">
+        <div class="spinner-border" role="status"></div>
+    </div>
+    <!-- Spinner  overlay end-->
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="navbar">
+        <a class="navbar-brand d-flex align-items-center">
+            <img src="{% static 'logo.jpg' %}" alt="Logo" class="logo">
+            <span class="ms-2 ml-3">HygieCart</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-navbar">
+          <ul class="navbar-nav ml-auto"> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dashboard_customer' %}">
+                    <i class="fas fa-house mr-1"></i> Home
+                </a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle active" href="#" id="dropdown-coupon" role="button" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-user-circle mr-2"></i>Profile
+                </a>
+                <div class="dropdown-menu" aria-labelledby="dropdownCoupon">
+                    <a class="dropdown-item" href="{% url 'view_delivery_address' %}">Delivery Address</a>
+                    <a class="dropdown-item" href="{% url 'resetPassword' %}">Reset Password</a>
+                    <a class="dropdown-item" href="{% url 'logout_user' %}">Logout</a>
+                </div>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_cart' %}">
+                  <i class="fas fa-cart-plus mr-1"></i>
+                  Cart
+                  <span class="badge badge-warning ml-1">{{cart_item_count}}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'customer_favorites' %}">
+                    <i class="fas fa-heart text-light mr-1"></i> Wishlist
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'product_filter_page' %}">
+                  <i class="fas fa-box-open mr-1"></i> Products
+                </a>
+            </li>              
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_category_customer' %}">
+                  <i class="fas fa-shopping-bag mr-1"></i>Shop
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_coupons_customer' %}">
+                  <i class="fa-solid fa-ticket-simple mr-1"></i>Coupons
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'view_orders' %}">
+                  <i class="fas fa-box mr-1"></i> Orders
+                </a>
+            </li> 
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'customer_chat_view' %}">
+                  <i class="fas fa-headset mr-1"></i> Chat
+                </a>
+            </li>             
+          </ul>    
+        </div>
+    </nav>
+    <!-- Navbar end -->
+    {% block content %}
+    <div class="category-hero text-white text-center d-flex align-items-center justify-content-center">
+        <div>
+            <h1 class="display-5 fw-bold">Explore Our Categories</h1>
+            <p class="lead">Find the best products for your daily needs – from baby care to women's hygiene and more.</p>
+        </div>
+    </div>
+    <div class="container-fluid py-5" id="all-categories">
+        <h2 class="text-center mb-5 font-weight-bold">All Categories</h2>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" style="display: flex;justify-content: center;">
+            {% for category in category %}
+            <div class="col mb-3">
+                <div class="card h-100 shadow-sm">
+                    <img src="{{ category.image.url }}" class="card-img-top" alt="{{ category.name }}" style="height: 300px;">
+                    <div class="card-body">
+                        <h5 class="card-title font-weight-bold">{{ category.name }}</h5>
+                        <p class="card-text">{{ category.description|truncatewords:20 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center">
+                        <a href="{% url 'view_product_customer' category.id %}" class="btn btn-pink w-100">
+                            <i class="fas fa-box-open me-1"></i> View Products
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center text-muted">No categories available.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endblock content %}
+    {% include 'Footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Spinner
+        window.addEventListener("load", function () {
+              document.body.classList.add("loaded");
+          });
+        // Spinner end
+    </script>
+    {% if order %}
+    <script>
+      window.onload = function () {
+        const modal = new bootstrap.Modal(document.getElementById('billModal'));
+        modal.show();
+      };
+    </script>
+    <div class="modal fade" id="billModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold">Invoice</h5>
+                <a class="btn border-0 shadow-none" data-dismiss="modal" aria-label="Close">
+                    <i class="fa-solid fa-xmark text-danger"></i>
+                </a>                
+            </div>
+            <div class="modal-body">
+                {% if order.type == 'buy_now' %}
+                <style>
+                .buy-now-style {
+                    font-family: Arial, sans-serif;
+                }
+                .buy-now-style h2 {
+                    color: #d63384;
+                }
+                .buy-now-style .details td {
+                    padding: 8px 5px;
+                }
+                @media (max-width: 575.9px) {
+                    .cart-style h2 {
+                        font-size: x-large;
+                    }
+                }
+                </style>
+                <div class="buy-now-style">
+                <h2 class="mb-3">Thank you for your order, {{order.customer}}!</h2>
+                <p>Your order for <strong>{{ order.items.0.name }}</strong> has been placed successfully.</p>
+                <div class="table-responsive">
+                    <table class="details">
+                        <tr><td><strong>Product:</strong></td><td>{{ order.items.0.name }}</td></tr>
+                        <tr><td><strong>Quantity:</strong></td><td>{{ order.items.0.quantity }}</td></tr>
+                        <tr><td><strong>Price:</strong></td><td>₹{{ order.items.0.price }}</td></tr>
+                        <tr><td><strong>GST:</strong></td><td>{{ order.items.0.gst }}</td></tr>
+                        <tr><td><strong>Payment Method:</strong></td><td>{{ order.payment_option }}</td></tr>
+                        <tr><td><strong>Shipping Address:</strong></td><td>{{ order.address }}</td></tr>
+                        {% if order.alternative_number %}
+                        <tr><td><strong>Alt. Number:</strong></td><td>{{ order.alternative_number }}</td></tr>
+                        {% endif %}
+                    </table>
+                </div>
+                <p class="mt-3">We’ll notify you once the product is shipped.</p>
+                <p style="margin-top: 20px;">– <strong>HygieCart Team</strong></p>
+                </div>
+                {% elif order.type == 'cart' %}
+                <style>
+                .cart-style {
+                    font-family: Arial, sans-serif;
+                }
+                .cart-style h2 {
+                    color: #d63384;
+                }
+                .cart-style table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 20px;
+                }
+                .cart-style th, .cart-style td {
+                    border: 1px solid #ccc;
+                    padding: 8px;
+                    text-align: left;
+                }
+                .cart-style th {
+                    background-color: #f2f2f2;
+                }
+                @media (max-width: 575.9px) {
+                    .cart-style h2 {
+                        font-size: x-large;
+                    }
+                }
+                </style>
+                <div class="cart-style">
+                <h2 class="mb-3">Thanks for your order, {{order.customer}}!</h2>
+                <p>Your cart items have been successfully ordered. Below are the details:</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th style="width: 25%;">Product</th>
+                            <th style="width: 25%;">Quantity</th>
+                            <th style="width: 25%;">Price (₹)</th>
+                            <th style="width: 25%;">GST</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in order.items %}
+                        <tr>
+                            <td style="width: 25%;">{{ item.name }}</td>
+                            <td style="width: 25%;">{{ item.quantity }}</td>
+                            <td style="width: 25%;">{{ item.price }}</td>
+                            <td style="width: 25%;">{{ item.gst }}</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <p><strong>Total Amount:</strong> {{ order.total_amount }}</p>
+                    <p><strong>Payment Option:</strong> {{ order.payment_option }}</p>
+                    <p><strong>Shipping Address:</strong> {{ order.address }}</p>
+                    {% if order.alternative_number %}
+                    <p><strong>Alternative Contact:</strong> {{ order.alternative_number }}</p>
+                    {% endif %}
+                </div>
+                <p>We’ll send you another email once your order is shipped.</p>
+                <p class="mt-3">– HygieCart Team</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    <script>
+      $(document).ready(function(){
+        $("#billModal").on("hidden.bs.modal", function(){
+          location.reload();
+        });
+      });
+  </script>
+</body>
+</html>

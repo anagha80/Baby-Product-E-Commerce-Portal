@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background-color: #f9f9f9;
+      width: 100%;
+      max-width: 700px;
+      margin: auto;
+    }
+    h2 {
+      color: #d63384;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    .footer {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Thanks for your order, {{ customer.name }}!</h2>
+    <p>Your cart items have been successfully ordered. Below are the details:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Price (₹)</th>
+          <th>GST</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.price }}</td>
+          <td>{{ item.gst }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="footer">
+      <p><strong>Total Amount:</strong> ₹{{ amount }}</p>
+      <p><strong>Payment Option:</strong> {{ payment_option }}</p>
+      <p><strong>Shipping Address:</strong> {{ address }}</p>
+      {% if alternative_number %}
+        <p><strong>Alternative Contact:</strong> {{ alternative_number }}</p>
+      {% endif %}
+    </div>
+    <p>We’ll send you another email once your order is shipped.</p>
+    <p>– HygieCart Team</p>
+  </div>
+</body>
+</html>
